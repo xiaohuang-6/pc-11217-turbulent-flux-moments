@@ -74,6 +74,10 @@ def check_data_manifest():
         assert dig == meta["sha256"], f"SHA-256 mismatch for {rel}: {dig} != {meta['sha256']}"
     orig_cpp_sha = sha256_gz_content(os.path.join(DATA, "solve.cpp.gz"))
     assert orig_cpp_sha == EXPECTED_ORIG_SOLVE_SHA256, f"Unexpected solve.cpp SHA-256: {orig_cpp_sha}"
+    with gzip.open(os.path.join(DATA, "solve_fixed.cpp.gz"), "rt", encoding="utf-8") as f:
+        fixed_src = f.read()
+    assert "inv_with_dc(uub, uu_mean[pid]" in fixed_src, "Missing k=0 DC restoration in solve_fixed.cpp.gz"
+    assert "non-positive mean subfilter stress trace" in fixed_src, "Missing <tau_ii> > 0 guard in solve_fixed.cpp.gz"
     return len(manifest["files"]), orig_cpp_sha
 
 
@@ -236,6 +240,21 @@ def analyze_diff_and_rk3():
     r20 = load_gz_json("dth_rk3_dt2_eps0.json.gz")["samples"][-1]
     fef = load_gz_json("dth_fe_dt1_forced.json.gz")["samples"][-1]
     rkf = load_gz_json("dth_rk3_dt1_forced.json.gz")["samples"][-1]
+    min_diff_tau_tr = float("inf")
+    max_diff_tau_err = 0.0
+    for fn in [
+        "diff_fe_n24.json.gz", "diff_rk3_n24.json.gz",
+        "dth_fe_dt1_eps0.json.gz", "dth_rk3_dt1_eps0.json.gz",
+        "dth_rk3_dt2_eps0.json.gz", "dth_fe_dt1_forced.json.gz",
+        "dth_rk3_dt1_forced.json.gz",
+    ]:
+        dd = load_gz_json(fn)
+        max_diff_tau_err = max(max_diff_tau_err, dd["max_parseval_tau_err"])
+        for s in dd["samples"]:
+            for wk, fv in s["flux"].items():
+                min_diff_tau_tr = min(min_diff_tau_tr, fv["tau_tr"])
+                terr = abs(fv["tau_tr"] - fv["tau_tr_spec"]) / max(fv["tau_tr_spec"], 1e-30)
+                max_diff_tau_err = max(max_diff_tau_err, terr)
     return {
         "orig_n24_Ek": oq["samples"][-1]["Ek"],
         "orig_n24_budg": oq["samples"][-1]["budget_error"],
@@ -253,6 +272,8 @@ def analyze_diff_and_rk3():
         "n48_forced_FE_dt1_budg": fef["budget_error"],
         "n48_forced_RK3_dt1_budg": rkf["budget_error"],
         "n48_forced_FE_over_RK3": abs(fef["budget_error"] / rkf["budget_error"]),
+        "min_diff_tau_tr": min_diff_tau_tr,
+        "max_diff_tau_err": max_diff_tau_err,
     }
 
 
@@ -264,6 +285,8 @@ def validate_diff_and_rk3(rk):
     assert 7.0 <= rk["n48_eps0_RK3_dt_over_dt2"] <= 8.5, f"RK3 dt/dt2 failed: {rk['n48_eps0_RK3_dt_over_dt2']}"
     assert rk["n48_eps0_FE_over_RK3"] > 200.0
     assert rk["n48_forced_FE_over_RK3"] > 60.0
+    assert rk["min_diff_tau_tr"] > 0.0, f"Non-positive diff tau_tr: {rk['min_diff_tau_tr']}"
+    assert rk["max_diff_tau_err"] < 5e-10, f"diff tau Parseval err too high: {rk['max_diff_tau_err']}"
 
 
 def parse_selftest():
@@ -290,6 +313,7 @@ def parse_selftest():
     assert float(kv["max_div_err"]) < 1e-15
     assert float(kv["max_parseval_eps_err"]) < 1e-13
     assert float(kv["max_parseval_flux_err"]) < 1e-13
+    assert float(kv["max_parseval_tau_err"]) < 1e-13
     return {"euler_ratio": euler_r, "rk3_ratio": rk3_r, "fe_ratio": fe_r}
 
 
@@ -315,9 +339,15 @@ def analyze_fixed_ensembles():
         max_div = max(r["max_div_err"] for r in runs)
         max_peps = max(r["max_parseval_eps_err"] for r in runs)
         max_pflux = max(r["max_parseval_flux_err"] for r in runs)
+        max_ptau = max(r["max_parseval_tau_err"] for r in runs)
         max_budg = max(max(abs(s["budget_error"]) for s in r["samples"]) for r in runs)
         max_m1_err = 0.0
         max_flux_pars_err = 0.0
+        max_gflux_pars_err = 0.0
+        max_tau_tr_rel_err = 0.0
+        max_gtau_tr_rel_err = 0.0
+        min_tau_tr = float("inf")
+        min_gtau_tr = float("inf")
         for r in runs:
             for s in r["samples"]:
                 for rk, bv in s["ball"].items():
@@ -325,6 +355,15 @@ def analyze_fixed_ensembles():
                 for wk, fv in s["flux"].items():
                     den = max(s["eps_nu"], abs(fv["spec"]), 1e-30)
                     max_flux_pars_err = max(max_flux_pars_err, abs(fv["m"][0] - fv["spec"]) / den)
+                    min_tau_tr = min(min_tau_tr, fv["tau_tr"])
+                    tden = max(fv["tau_tr_spec"], 1e-30)
+                    max_tau_tr_rel_err = max(max_tau_tr_rel_err, abs(fv["tau_tr"] - fv["tau_tr_spec"]) / tden)
+                for wk, fg in s["flux_gauss"].items():
+                    gden = max(s["eps_nu"], abs(fg["spec"]), 1e-30)
+                    max_gflux_pars_err = max(max_gflux_pars_err, abs(fg["m"][0] - fg["spec"]) / gden)
+                    min_gtau_tr = min(min_gtau_tr, fg["tau_tr"])
+                    tden = max(fg["tau_tr_spec"], 1e-30)
+                    max_gtau_tr_rel_err = max(max_gtau_tr_rel_err, abs(fg["tau_tr"] - fg["tau_tr_spec"]) / tden)
 
         keta = statistics.mean(statistics.mean(s["keta"] for s in r["samples"]) for r in runs)
         tail = statistics.mean(statistics.mean(s["tail_k2E"] for s in r["samples"]) for r in runs)
@@ -405,6 +444,10 @@ def analyze_fixed_ensembles():
             dneg = [statistics.mean(s["flux"][wk]["p_neg"] for s in r["samples"]) for r in runs]
             gneg = [statistics.mean(s["flux_gauss"][wk]["p_neg"] for s in r["samples"]) for r in runs]
             dvar = [(m[1] - m[0] ** 2) / (m[0] ** 2) for m in dm]
+            dttr = [statistics.mean(s["flux"][wk]["tau_tr"] for s in r["samples"]) for r in runs]
+            dttrs = [statistics.mean(s["flux"][wk]["tau_tr_spec"] for s in r["samples"]) for r in runs]
+            gttr = [statistics.mean(s["flux_gauss"][wk]["tau_tr"] for s in r["samples"]) for r in runs]
+            gttrs = [statistics.mean(s["flux_gauss"][wk]["tau_tr_spec"] for s in r["samples"]) for r in runs]
             flux[wk] = {
                 "l_over_eta": w / eta_sites,
                 "mean_over_eps": statistics.mean(m[0] for m in dm) / eps_nu,
@@ -416,6 +459,8 @@ def analyze_fixed_ensembles():
                 "kurt_sem": sem([x[1] for x in dsk]),
                 "p_neg": statistics.mean(dneg),
                 "p_neg_sem": sem(dneg),
+                "tau_tr_mean": statistics.mean(dttr),
+                "tau_tr_spec_mean": statistics.mean(dttrs),
             }
             flux_gauss[wk] = {
                 "l_over_eta": w / eta_sites,
@@ -423,6 +468,8 @@ def analyze_fixed_ensembles():
                 "skew": statistics.mean(x[0] for x in gsk),
                 "kurt": statistics.mean(x[1] for x in gsk),
                 "p_neg": statistics.mean(gneg),
+                "tau_tr_mean": statistics.mean(gttr),
+                "tau_tr_spec_mean": statistics.mean(gttrs),
             }
 
         out[key] = {
@@ -434,7 +481,13 @@ def analyze_fixed_ensembles():
             "max_budget_error": max_budg,
             "max_herm_err": max_herm, "max_div_err": max_div,
             "max_parseval_eps_err": max_peps, "max_parseval_flux_err": max_pflux,
-            "max_m1_rel_err": max_m1_err, "max_flux_parseval_rel_err": max_flux_pars_err,
+            "max_parseval_tau_err": max_ptau,
+            "max_m1_rel_err": max_m1_err,
+            "max_flux_parseval_rel_err": max_flux_pars_err,
+            "max_flux_gauss_parseval_rel_err": max_gflux_pars_err,
+            "min_tau_tr": min_tau_tr, "min_gauss_tau_tr": min_gtau_tr,
+            "max_tau_tr_rel_err": max_tau_tr_rel_err,
+            "max_gauss_tau_tr_rel_err": max_gtau_tr_rel_err,
             "ball": ball, "ball_gauss": ball_gauss, "slopes": slopes,
             "flux": flux, "flux_gauss": flux_gauss,
         }
@@ -447,9 +500,15 @@ def validate_fixed_ensembles(fixed, orig):
         assert e["max_div_err"] < 1e-13, f"{key} div_err: {e['max_div_err']}"
         assert e["max_parseval_eps_err"] < 1e-12, f"{key} parseval_eps_err: {e['max_parseval_eps_err']}"
         assert e["max_parseval_flux_err"] < 1e-12, f"{key} parseval_flux_err: {e['max_parseval_flux_err']}"
+        assert e["max_parseval_tau_err"] < 1e-12, f"{key} parseval_tau_err: {e['max_parseval_tau_err']}"
         assert e["max_budget_error"] < 5e-4, f"{key} budget_error: {e['max_budget_error']}"
         assert e["max_m1_rel_err"] < 5e-10, f"{key} m1 norm err: {e['max_m1_rel_err']}"
         assert e["max_flux_parseval_rel_err"] < 5e-10, f"{key} flux parseval err: {e['max_flux_parseval_rel_err']}"
+        assert e["max_flux_gauss_parseval_rel_err"] < 5e-10, f"{key} gauss flux parseval err: {e['max_flux_gauss_parseval_rel_err']}"
+        assert e["min_tau_tr"] > 0.0, f"{key} non-positive <tau_ii>: {e['min_tau_tr']}"
+        assert e["min_gauss_tau_tr"] > 0.0, f"{key} non-positive gauss <tau_ii>: {e['min_gauss_tau_tr']}"
+        assert e["max_tau_tr_rel_err"] < 5e-10, f"{key} tau_tr Parseval err: {e['max_tau_tr_rel_err']}"
+        assert e["max_gauss_tau_tr_rel_err"] < 5e-10, f"{key} gauss tau_tr Parseval err: {e['max_gauss_tau_tr_rel_err']}"
         expected_eta_sites = e["n"] / (2.0 * math.pi * e["keta"])
         assert abs(e["eta_sites"] - expected_eta_sites) < 1e-12, f"{key} eta_sites mismatch: {e['eta_sites']} vs {expected_eta_sites}"
         g0 = e["ball_gauss"]["0"]
@@ -513,6 +572,9 @@ def check_summary_matches(summary, analytic, orig, rk, fixed):
         assert abs(se["kmax_over_keta"] - fe["kmax_over_keta"]) < 1e-5
         assert abs(se["eta_sites"] - fe["eta_sites"]) < 1e-6
         assert abs(se["max_budget_error"] - fe["max_budget_error"]) < 1e-9
+        assert abs(se["min_tau_tr"] - fe["min_tau_tr"]) < 1e-9
+        assert abs(se["min_gauss_tau_tr"] - fe["min_gauss_tau_tr"]) < 1e-9
+        assert abs(se["max_parseval_tau_err"] - fe["max_parseval_tau_err"]) < 1e-12
         for rad_s, bv in fe["ball"].items():
             assert abs(se["ball"][rad_s]["r_over_eta"] - bv["r_over_eta"]) < 1e-5
             assert abs(se["ball_gauss"][rad_s]["r_over_eta"] - fe["ball_gauss"][rad_s]["r_over_eta"]) < 1e-5
@@ -528,9 +590,13 @@ def check_summary_matches(summary, analytic, orig, rk, fixed):
             assert abs(se["flux"][w_s]["l_over_eta"] - fv["l_over_eta"]) < 1e-5
             assert abs(se["flux_gauss"][w_s]["l_over_eta"] - fe["flux_gauss"][w_s]["l_over_eta"]) < 1e-5
             assert abs(se["flux"][w_s]["mean_over_eps"] - fv["mean_over_eps"]) < 1e-5
+            assert abs(se["flux"][w_s]["var_over_mean2"] - fv["var_over_mean2"]) < 1e-4
             assert abs(se["flux"][w_s]["skew"] - fv["skew"]) < 1e-4
             assert abs(se["flux"][w_s]["kurt"] - fv["kurt"]) < 1e-4
             assert abs(se["flux"][w_s]["p_neg"] - fv["p_neg"]) < 1e-5
+            assert abs(se["flux"][w_s]["tau_tr_mean"] - fv["tau_tr_mean"]) < 1e-7
+            assert abs(se["flux_gauss"][w_s]["kurt"] - fe["flux_gauss"][w_s]["kurt"]) < 1e-4
+            assert abs(se["flux_gauss"][w_s]["tau_tr_mean"] - fe["flux_gauss"][w_s]["tau_tr_mean"]) < 1e-7
 
 
 def run_tamper_tests(summary, orig, rk, fixed):
@@ -584,6 +650,16 @@ def run_tamper_tests(summary, orig, rk, fixed):
     t8["fixed_ensembles"]["res_n96_nu012_kf2"]["slopes"]["4_to_8"]["gauss_tau2_to_6"][0] = 0.0
     must_fail("tamper_summary_gauss_slope", lambda: check_summary_matches(t8, summary["analytic_baselines"], orig, rk, fixed))
 
+    # 9. Break positive box-mean subfilter stress trace (<tau_ii> > 0, k=0 mode check)
+    t9 = copy.deepcopy(fixed)
+    t9["res_n96_nu012_kf2"]["min_tau_tr"] = -0.1
+    must_fail("tamper_nonpositive_tau_trace", lambda: validate_fixed_ensembles(t9, orig))
+
+    # 10. Break exact Parseval subfilter stress trace identity (wrong G_l(0))
+    t10 = copy.deepcopy(fixed)
+    t10["res_n96_nu012_kf2"]["max_tau_tr_rel_err"] = 0.05
+    must_fail("tamper_tau_trace_parseval", lambda: validate_fixed_ensembles(t10, orig))
+
     return tests
 
 
@@ -610,8 +686,9 @@ def main():
     validate_fixed_ensembles(fixed, orig)
     f96 = fixed["res_n96_nu012_kf2"]
     sl = f96["slopes"]["4_to_8"]
-    print(f"[PASS] 44-run solve_fixed ensembles: n96 max|budg|={f96['max_budget_error']:.2e}, herm={f96['max_herm_err']:.1e}, div={f96['max_div_err']:.1e}, pars_eps={f96['max_parseval_eps_err']:.1e}, pars_flux={f96['max_parseval_flux_err']:.1e}")
+    print(f"[PASS] 44-run solve_fixed ensembles: n96 max|budg|={f96['max_budget_error']:.2e}, herm={f96['max_herm_err']:.1e}, div={f96['max_div_err']:.1e}, pars_eps={f96['max_parseval_eps_err']:.1e}, pars_flux={f96['max_parseval_flux_err']:.1e}, pars_tau={f96['max_parseval_tau_err']:.1e}, min<tau_ii>={f96['min_tau_tr']:.4f}")
     print(f"[PASS] n96 Re_lambda={f96['Re_lambda']:.1f} r=0: M2={f96['ball']['0']['M_mean'][1]:.3f}, M4={f96['ball']['0']['M_mean'][3]:.2f}, kurt={f96['ball']['0']['kurt']:.2f}; 4->8 tau2 raw={sl['dns_tau2_to_6'][0]:.3f} gauss={sl['gauss_tau2_to_6'][0]:.3f} excess={sl['excess_tau2_to_6'][0]:.3f}")
+    print(f"[PASS] n96 Pi_l (w=2, l/eta={f96['flux']['2']['l_over_eta']:.2f}): <Pi>/eps={f96['flux']['2']['mean_over_eps']:.3f}, skew={f96['flux']['2']['skew']:.2f}, kurt={f96['flux']['2']['kurt']:.2f} (gauss={f96['flux_gauss']['2']['kurt']:.2f}), P(<0)={f96['flux']['2']['p_neg']:.3f}")
     print(f"[PASS] n96 Pi_l (w=16, l/eta={f96['flux']['16']['l_over_eta']:.2f}): <Pi>/eps={f96['flux']['16']['mean_over_eps']:.3f}, skew={f96['flux']['16']['skew']:.2f}, kurt={f96['flux']['16']['kurt']:.2f} (gauss={f96['flux_gauss']['16']['kurt']:.2f}), P(<0)={f96['flux']['16']['p_neg']:.3f}")
 
     check_summary_matches(summary, summary["analytic_baselines"], orig, rk, fixed)

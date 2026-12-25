@@ -1,32 +1,32 @@
 {
   "files": {
     "diff_fe_n24.json.gz": {
-      "bytes": 1792,
-      "sha256": "d2086236f4c17c5bb10613246e6a449d33e4dfd1882e938410f9469c82db84a1"
+      "bytes": 1890,
+      "sha256": "c8919ef409795b147793c631ad78927e32adf047de1b47972ccef3d8cde7bd6a"
     },
     "diff_rk3_n24.json.gz": {
-      "bytes": 1791,
-      "sha256": "a37516da0867471fc3b06ad560d8124eb7c90c989c09cc73fd04704e56248509"
+      "bytes": 1886,
+      "sha256": "4982068d1f4b283cef95ecdef27d3f89eaaa3959980fb299e0f2af0f939b4b0d"
     },
     "dth_fe_dt1_eps0.json.gz": {
-      "bytes": 2828,
-      "sha256": "fbb1f38306427f460ecf12c780886f1ff5bc0950433305b4129fe7df083e45de"
+      "bytes": 2947,
+      "sha256": "63fd003d07fd87b90573b626af3d8c775aed1d927313d59040d3681bc11e654c"
     },
     "dth_fe_dt1_forced.json.gz": {
-      "bytes": 2810,
-      "sha256": "ec3e1457070a2c59c64801ddd803dc01038a38eaaebbc01db3809db11e785ac4"
+      "bytes": 2988,
+      "sha256": "301177e051bd3754b0e19fde183834bd52789e2e728ee21ad13b9ad13884822e"
     },
     "dth_rk3_dt1_eps0.json.gz": {
-      "bytes": 2827,
-      "sha256": "8c8d7792e15a04346857c314f9fdbbffb7d58ebdc5d37d273c84c27b4d0e75b2"
+      "bytes": 2946,
+      "sha256": "e16bd40dd3ecedd8dc236991f1666f978b2c2f65b5c7c20bbe98393fb5ead3fd"
     },
     "dth_rk3_dt1_forced.json.gz": {
-      "bytes": 2818,
-      "sha256": "cea3576946a1413a5cd5704b770d00ed9faae3116ac9326890837144c7b2d4d6"
+      "bytes": 2990,
+      "sha256": "04c97b1aa4c88f17d6675b67a9630dfca86ac550c8a4c5a6c96c5b014c7f6c30"
     },
     "dth_rk3_dt2_eps0.json.gz": {
-      "bytes": 2824,
-      "sha256": "63f21d5e5343709cd0d4fc9b89f4ea96877c84766a994cfd1cf1c3ee2b60cd59"
+      "bytes": 2948,
+      "sha256": "29e58655ea4b16169378a5a567a7c8a101ccf12fcf89b3a115682fee3a06e648"
     },
     "orig_quick_n24.json.gz": {
       "bytes": 2087,
@@ -49,40 +49,40 @@
       "sha256": "5239aeacc8102ffda504cbf88088ed97dc3fa623e6c0ee60c9542f59cae33ec4"
     },
     "res_n48_nu016_kf2.json.gz": {
-      "bytes": 88530,
-      "sha256": "1dec36e6142d1a100c48002cfcbb13f50ff584603a48db33c5256238b7597597"
+      "bytes": 93167,
+      "sha256": "c08699fa39f5e7471747540093dc71fce9e1ce40bdb9e3b3b7e547f4c28c46b6"
     },
     "res_n48_nu024_kf2.json.gz": {
-      "bytes": 88922,
-      "sha256": "19d364b7eb898a397daaf1213d97747a2239f2a13b0f878e3652547d6da7f0aa"
+      "bytes": 93588,
+      "sha256": "947236bb9e301f0f8f28b0a6a6316200afd6a879573cd908ecfc80011d264a2d"
     },
     "res_n64_nu016_kf2.json.gz": {
-      "bytes": 103067,
-      "sha256": "f9fc60dd0025668f72d4c8d0c28af17d5685c3608ba19cca49ddcb3f2c142104"
+      "bytes": 109364,
+      "sha256": "26ee0d4132b2d3e36e9ff7f29692817eff046a01b30e19f1e72a1bbad3e106da"
     },
     "res_n64_nu016_kf3.json.gz": {
-      "bytes": 104947,
-      "sha256": "05239321381e9ded6bdf75d1ca17e6d6ee79cb10a972713108e7edf5357f96ab"
+      "bytes": 110831,
+      "sha256": "d53f35fb02ceed039cae914537b7eeb48a2af623dfaef6c67d43414c88eeb06f"
     },
     "res_n64_nu024_kf2.json.gz": {
-      "bytes": 103309,
-      "sha256": "4b11e65158aeccd23f75a1e9ab5854bb57a51925337ffd5a5b5f600b2c4bad14"
+      "bytes": 109433,
+      "sha256": "7783ccdab9dc91234ddee995576622350d8a7ff1cabf76c69687eb07e84e3dcf"
     },
     "res_n96_nu012_kf2.json.gz": {
-      "bytes": 46109,
-      "sha256": "e2bd5574a7ba641e3b040c8d77cd644cbbecc6204657b02ff0222e9f5d864718"
+      "bytes": 48876,
+      "sha256": "3dc5ba009aa0c07be32032fcc3c40cdf2eecccbed224a873bdc8c55414858581"
     },
     "selftest_output.txt": {
-      "bytes": 555,
-      "sha256": "512a01f4771e4e4d7afa5341003a2ceaf9793192502ba19424a8c75311b39ea7"
+      "bytes": 593,
+      "sha256": "16977f0ff0ec00d3b343db0a9e458bae7b00311000bb00a9f668f17c20772fa6"
     },
     "solve.cpp.gz": {
       "bytes": 5994,
       "sha256": "98e9f2f7101dab6dcd481741ad18362b50a117e1e82bc806891b2351b08c73a2"
     },
     "solve_fixed.cpp.gz": {
-      "bytes": 8919,
-      "sha256": "cb26c224327eaf80efdd4c3e4f50b1f5dbcfb93bb7b04257a0a4125d038855d8"
+      "bytes": 9301,
+      "sha256": "7e265d421af5354cb5314357725ad8a37836e2f5a599413b2f9afe30bfac43c7"
     }
   }
 }

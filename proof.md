@@ -34,7 +34,7 @@ For reference only (our low-`Re_lambda` runs do **not** reach the inertial range
 The core PDE discretization of `solve.cpp` (2/3-dealiased Fourier modes, exact `kz = 0` Hermitian symmetry, solenoidal Leray projection, conservative quadratic flux, Williamson 3-stage RK3 time stepping) is sound. Three issues were identified, fixed, or documented:
 
 1. **1st-order forward-Euler dissipation integrals (`vis`, `fric`) — FIXED:** `solve.cpp` line 193 accumulated `vis` and `fric` only at `stage == 0` via forward Euler, producing cumulative energy budget errors up to `6.40e-3` in the 512-run `PC-11217` ensemble. Upgrading them to matching 3rd-order Williamson RK3 (`bvis = A[stage]*bvis + dt*dv; vis += B[stage]*bvis`) in `solve_fixed.cpp.gz` gives:
-   - `selftest`: ideal-Euler energy error `1.105e-8 -> 1.382e-9` (`ratio = 7.998×`), viscous RK3 budget error `1.827e-8 -> 2.277e-9` (`ratio = 8.025×`) vs forward Euler `3.944e-6 -> 1.937e-6` (`2.036×`), `state_diff_rk3_vs_fe = 0.0`, `max_herm_err = 0`, `max_div_err = 1.252e-16`, `max_parseval_eps_err = 6.369e-15`, `max_parseval_flux_err = 3.054e-15`.
+   - `selftest`: ideal-Euler energy error `1.105e-8 -> 1.382e-9` (`ratio = 7.998×`), viscous RK3 budget error `1.827e-8 -> 2.277e-9` (`ratio = 8.025×`) vs forward Euler `3.944e-6 -> 1.937e-6` (`2.036×`), `state_diff_rk3_vs_fe = 0.0`, `max_herm_err = 0`, `max_div_err = 1.252e-16`, `max_parseval_eps_err = 6.369e-15`, `max_parseval_flux_err = 1.560e-15`, `max_parseval_tau_err = 1.011e-14`.
    - Exact differential check against original `solve` (`n = 24, case = 0, rep = 0, T = 0.45, 3 samples`): `orig Ek = 0.400673525000`, `fixFE Ek = 0.400673524600` (`|diff| = 4.00e-10`, matching `setprecision(9)` output), `steps = 18` identical, `|budg_orig - budg_fixFE| = 0.000e+00`, while `fixRK3` cuts `|budget_error|` from `2.810e-5` to `5.009e-7` (**`56.1×`** smaller) on the exact same trajectory.
    - `n = 48` deterministic (`eps = 0, T = 2.0`): `FE dt = 0.025: -2.529e-4`, `RK3 dt = 0.025: -1.174e-6` (**`215.4×`** smaller), `RK3 dt = 0.0125: -1.563e-7` (**`7.513×`** reduction).
    - `n = 48` forced (`eps = 0.25, T = 2.0`): `FE dt = 0.025: -6.241e-4`, `RK3 dt = 0.025: -9.339e-6` (**`66.8×`** smaller).
@@ -46,7 +46,7 @@ The core PDE discretization of `solve.cpp` (2/3-dealiased Fourier modes, exact `
 
 4. **New `PC-11217` diagnostics added in `solve_fixed.cpp.gz`:**
    - Exact all-site FFT-convolved periodic ball-averaged dissipation `eps_r(x)` for `r in {0, 1, 2, 4, 8, 16}` (`r <= n/6`), eliminating the Monte-Carlo variance of `solve.cpp`'s 4096 random centers.
-   - Exact Galerkin-projected Gaussian-filtered interscale kinetic-energy flux `Pi_l(x) = -sum_{i,j} bar{S}_{ij}[bar{u_i u_j} - bar{u}_i bar{u}_j]` with `G_l(k) = exp(-k^2 l^2 / 24)` (`l = 2*pi*w/n`) inside the 2/3 mask, verified against the exact Parseval identity `<Pi_l> = -sum_k w_k G_l(k)^2 Re(conj(u_hat) . r_hat)` to `<= 8.0e-14` internally (`<= 5e-10` in JSON).
+   - Exact Galerkin-projected Gaussian-filtered interscale kinetic-energy flux `Pi_l(x) = -sum_{i,j} bar{S}_{ij}[bar{u_i u_j} - bar{u}_i bar{u}_j]` with `G_l(k) = exp(-k^2 l^2 / 24)` (`l = 2*pi*w/n`) inside the 2/3 mask, including the `k = 0` DC mode of `u_i u_j` with `G_l(0) = 1` (because `modes` omits `k = 0` for the zero-mean velocity field), verified against the exact Parseval identities `<Pi_l> = -sum_k w_k G_l(k)^2 Re(conj(u_hat) . r_hat)` (`<= 8.9e-14` internally across both DNS and Gaussian surrogate; `<= 4.3e-15` in 10-digit JSON) and `<tau_ii> = sum_k w_k (1 - G_l(k)^2) |u_hat(k)|^2 > 0` (`<= 1.8e-13` internally; `0.0` at 10-digit JSON precision, with `min <tau_ii> = 0.0252 > 0`).
    - Mode-by-mode matched-spectrum random-phase solenoidal Gaussian surrogate fields for both `eps_r(x)` and `Pi_l(x)`.
 
 ## 4. Forensic audit of the original 512-run ensemble
@@ -76,7 +76,7 @@ All 512 runs (`4` shards × `128`, `failed = 0`, `reached_target = true`, `div_m
 
 ## 5. Resolved RK3 DNS ensembles (`44` runs, `n = 48, 64, 96`)
 
-Six ensembles were run with `solve_fixed.cpp.gz` (`eps = 0.25, drag = 0.2, maxdt = 0.025`, stationary window `t >= 6.0`, `failed = 0`, `max_herm_err <= 9.5e-17`, `max_div_err <= 7.7e-16`, `max_parseval_eps_err <= 4.8e-14`, `max_parseval_flux_err <= 8.0e-14`).
+Six ensembles were run with `solve_fixed.cpp.gz` (`eps = 0.25, drag = 0.2, maxdt = 0.025`, stationary window `t >= 6.0`, `failed = 0`, `max_herm_err <= 9.5e-17`, `max_div_err <= 7.7e-16`, `max_parseval_eps_err <= 4.8e-14`, `max_parseval_flux_err <= 8.9e-14`, `max_parseval_tau_err <= 1.8e-13`, `min <tau_ii> = 0.0252 > 0`).
 
 ### 5.1 Pointwise (`r = 0`) dissipation moments and `Re_lambda` scaling
 
@@ -111,19 +111,22 @@ Thus, even across the viscous-to-Taylor crossover `r/eta = 5.11 -> 10.2` (approa
 
 ### 5.3 Smooth Gaussian-filtered interscale kinetic-energy flux `Pi_l(x)`
 
-For `res_n96_nu012_kf2` (`Re_lambda = 34.5`, `eta = 0.783` sites, `L_int = 0.947 ≈ 18.5 eta`):
+For `res_n96_nu012_kf2` (`Re_lambda = 34.5`, `eta = 0.783` sites, `L_int = 0.947 ≈ 18.5 eta`, with the `k = 0` DC mode of `u_i u_j` restored at `G_l(0) = 1`):
 
-| `w` (`l/eta`) | `<Pi_l>/eps_nu` | `Var/<Pi_l>^2` | `skew` | `kurt` | `P(Pi_l < 0)` | Gauss `<Pi>/eps` | Gauss `skew` | Gauss `kurt` | Gauss `P(<0)` |
-|---------------|----------------:|---------------:|-------:|-------:|--------------:|-----------------:|-------------:|-------------:|--------------:|
-| `2` (`2.55`) | 0.071 | `99.1 ± 16.1` | `0.33 ± 0.12` | `6.22 ± 0.74` | `0.462 ± 0.004` | 0.001 | 0.02 | 4.55 | 0.500 |
-| `4` (`5.11`) | 0.207 | `12.3 ± 1.5` | `1.32 ± 0.19` | `9.78 ± 1.51` | `0.398 ± 0.006` | 0.002 | 0.02 | 4.70 | 0.498 |
-| `8` (`10.2`) | 0.408 | `4.1 ± 0.2` | `2.15 ± 0.16` | `13.49 ± 1.44` | `0.306 ± 0.010` | 0.007 | 0.03 | 6.30 | 0.495 |
-| `16` (`20.4`) | 0.436 | `2.9 ± 0.1` | `1.85 ± 0.08` | `10.08 ± 0.50` | `0.261 ± 0.007` | 0.013 | 0.05 | 7.49 | 0.492 |
+| `w` (`l/eta`) | `<Pi_l>/eps_nu` | `Var/<Pi_l>^2` | `skew` | `kurt` | `P(Pi_l < 0)` | Gauss `<Pi>/eps` | Gauss `skew` | Gauss `kurt` | Gauss `P(<0)` | `<tau_ii>` |
+|---------------|----------------:|---------------:|-------:|-------:|--------------:|-----------------:|-------------:|-------------:|--------------:|-----------:|
+| `2` (`2.55`) | 0.071 | `4.23 ± 0.07` | `5.40 ± 0.22` | `62.60 ± 6.41` | `0.213 ± 0.001` | 0.001 | 0.03 | 9.78 | 0.496 | 0.0287 |
+| `4` (`5.11`) | 0.207 | `3.54 ± 0.04` | `4.31 ± 0.16` | `38.33 ± 3.35` | `0.204 ± 0.002` | 0.002 | 0.05 | 9.70 | 0.496 | 0.1036 |
+| `8` (`10.2`) | 0.408 | `2.91 ± 0.02` | `3.14 ± 0.09` | `21.10 ± 1.26` | `0.208 ± 0.002` | 0.007 | 0.08 | 9.38 | 0.494 | 0.3182 |
+| `16` (`20.4`) | 0.436 | `2.70 ± 0.05` | `2.10 ± 0.06` | `11.59 ± 0.47` | `0.232 ± 0.003` | 0.013 | 0.10 | 8.70 | 0.491 | 0.7501 |
 
-Three robust physical conclusions emerge:
+Four physical conclusions emerge (with `k = 0` properly included):
 1. **Absence of an inertial plateau:** `<Pi_l>/eps_nu` peaks at `0.436` at `w = 16` (`l = 2*pi*16/96 = 1.047 ≈ 20.4 eta ≈ 1.11 L_int`, slightly larger than the integral scale `L_int ≈ 18.5 eta`, where `G_l^2(k_f = 2) = 0.694` and the half-power scale `k_half = sqrt(12 ln 2)/l = 2.75` already impinges on the forcing shell), well below `1.0`. Because forcing and viscous dissipation directly overlap across the narrow `L_int/eta ≈ 18.5` span, no inertial plateau forms at `Re_lambda = 34.5`.
-2. **Cubic-Gaussian kurtosis baseline:** Even with zero mean flux (`<Pi_l^G>/eps_nu <= 0.013`), zero skewness (`|skew^G| <= 0.05`), and symmetric backscatter (`P^G(<0) ~ 0.49–0.50`), random-phase Gaussian fields produce `kurt(Pi_l^G) = 4.55–7.49` solely from the cubic nonlinearity of `Pi_l`. DNS dynamical intermittency drives `skew` up to `+2.15` and `kurt` up to `13.49` (`~+7.2` excess over the cubic Gaussian baseline at `w = 8, l = 10.2 eta`), while lowering backscatter to `P(<0) = 0.261` at peak cascade (`w = 16, l = 20.4 eta ≈ 1.11 L_int`).
-3. **Scale trend:** `Var(Pi_l)/<Pi_l>^2` decreases monotonically with increasing filter scale `l`, consistent qualitatively with the subfilter kinetic-energy flux variance benchmark in Section 6.1 of Vela-Martín (2025, `10.1017/jfm.2025.10685`).
+2. **Monotonically decreasing kurtosis and cubic-Gaussian baseline:** Both DNS and matched-Gaussian kurtosis **decrease monotonically** with increasing filter width `l`. At `n = 96`, DNS `skew` falls from `5.40 ± 0.22` (`w = 2`) to `2.10 ± 0.06` (`w = 16`), and DNS `kurt` falls from `62.60 ± 6.41` (`w = 2, l/eta = 2.55`) to `38.33 ± 3.35` (`w = 4`), `21.10 ± 1.26` (`w = 8`), and `11.59 ± 0.47` (`w = 16, l/eta = 20.4`). Even with near-zero mean flux (`<Pi_l^G>/eps_nu <= 0.013`), small skewness (`|skew^G| <= 0.10`), and symmetric backscatter (`P^G(<0) = 0.491–0.496`), random-phase Gaussian fields produce a strong cubic-Gaussian baseline `kurt^G = 8.70–9.78` (`7.13–11.00` across all 6 ensembles), also decreasing with `l`. The dynamical intermittency excess `kurt - kurt^G` is therefore dramatic at viscous scales (`+52.8` at `w = 2`, `+28.6` at `w = 4`, `+11.7` at `w = 8`) and shrinks to `+2.89` at `w = 16` (`l/eta = 20.4 ≈ 1.11 L_int`).
+3. **Non-monotonic backscatter fraction:** `P(Pi_l < 0)` is much lower than the Gaussian baseline (`0.491–0.496`) and exhibits a shallow minimum near `w = 4` (`l/eta = 5.11`): `0.213 ± 0.001` (`w = 2`) -> `0.204 ± 0.002` (`w = 4`) -> `0.208 ± 0.002` (`w = 8`) -> `0.232 ± 0.003` (`w = 16`) at `n = 96`. The same shallow minimum near `w = 4` holds across the other five ensembles (e.g., at `n = 64`: `0.211–0.227` at `w = 4`, rising to `0.289–0.392` at `w = 16` as `l` exceeds `L_int`).
+4. **Scale trend of `Var(Pi_l)/<Pi_l>^2`:** At `n = 96`, `Var(Pi_l)/<Pi_l>^2` decreases monotonically over the four measured widths (`4.23 ± 0.07 -> 3.54 ± 0.04 -> 2.91 ± 0.02 -> 2.70 ± 0.05`, a `1.57×` drop), consistent qualitatively with decreasing normalized flux variance toward larger scales within the rising-`<Pi_l>` range (cf. Section 6.1 of Vela-Martín 2025, `10.1017/jfm.2025.10685`). Across the lower-`Re_lambda` ensembles where `w = 16` pushes further past `L_int` and `<Pi_l>` turns sharply down, however, `Var/<Pi_l>^2` is **not** globally monotonic: it reaches a minimum near `w = 4–8` and rises again at `w = 16` (`n = 64, nu = 0.024, kf = 2`: `3.64 -> 3.21 -> 2.92 -> 4.12`; `n = 64, nu = 0.016, kf = 2`: `3.97 -> 3.26 -> 2.87 -> 3.85`; `n = 64, nu = 0.016, kf = 3`: `3.56 -> 3.10 -> 3.30 -> 13.41`; `n = 48, nu = 0.024, kf = 2`: `3.60 -> 3.07 -> 3.12`).
+
+*(Revision 2 note: In the earlier version of `solve_fixed.cpp.gz`, `modes` omitted `k = 0` and `flux_moments` reconstructed `bar{u_i u_j}` from `modes` only, omitting `<u_i u_j>` from the subfilter stress and adding a spurious zero-mean term `bar{S}_{ij}<u_i u_j>` to `Pi_l(x)`. That left `<Pi_l>`, the Parseval flux check, all trajectories, and all ball-dissipation statistics unchanged (`0.0` difference across all 44 runs), but swamped small-scale `Pi_l` and produced the earlier spurious `w = 2 -> 8` kurtosis rise, inflated `P(<0)` (`0.462` at `w = 2`), and steep `99.1 -> 2.9` variance drop. Restoring `k = 0` with `G_l(0) = 1` and verifying `<tau_ii> = sum_k w_k (1 - G_l(k)^2) |u_hat(k)|^2 > 0` eliminated the defect across all 44 runs and all 7 `diff`/`dth` runs; in `res_n48_nu024_kf2`, `w = 2` kurtosis rose from `6.00` to `37.71` and `P(<0)` fell from `0.432` to `0.232`, with kurtosis then decreasing to `22.98` at `w = 4` and `13.07` at `w = 8`.)*
 
 ## 6. Relation to verified literature
 
