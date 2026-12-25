@@ -1,0 +1,9 @@
+ideal_euler_err_dt=1.10536875764e-08 ideal_euler_err_dt2=1.38202943534e-09 ratio=7.99815640227
+rk3_budg_dt=1.82696375493e-08 rk3_budg_dt2=2.27658268279e-09 ratio=8.02502702295
+fe_budg_dt=3.94351047226e-06 fe_budg_dt2=1.93702672407e-06 ratio=2.03585754562
+state_diff_rk3_vs_fe=0
+max_herm_err=0 max_div_err=1.25200895316e-16 max_parseval_eps_err=6.36880039854e-15 max_parseval_flux_err=3.05442468093e-15
+gauss_r0_M1_to_M6=[1,1.39634,2.50393,5.48307,14.1585,41.9447]
+analytic_chi2_5_over_5=[1,1.4,2.52,5.544,14.4144,43.2432]
+sample_diag_ok=1
+SELFTEST_PASS=1
