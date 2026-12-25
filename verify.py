@@ -332,7 +332,7 @@ def analyze_fixed_ensembles():
         Relam = statistics.mean(statistics.mean(s["Re_lambda"] for s in r["samples"]) for r in runs)
         eps_nu = statistics.mean(statistics.mean(s["eps_nu"] for s in r["samples"]) for r in runs)
         eps_bin = statistics.mean(statistics.mean(s["eps_nu_bin"] for s in r["samples"]) for r in runs)
-        eta_sites = n / keta
+        eta_sites = n / (2.0 * math.pi * keta)
 
         ball = {}
         ball_gauss = {}
@@ -450,6 +450,8 @@ def validate_fixed_ensembles(fixed, orig):
         assert e["max_budget_error"] < 5e-4, f"{key} budget_error: {e['max_budget_error']}"
         assert e["max_m1_rel_err"] < 5e-10, f"{key} m1 norm err: {e['max_m1_rel_err']}"
         assert e["max_flux_parseval_rel_err"] < 5e-10, f"{key} flux parseval err: {e['max_flux_parseval_rel_err']}"
+        expected_eta_sites = e["n"] / (2.0 * math.pi * e["keta"])
+        assert abs(e["eta_sites"] - expected_eta_sites) < 1e-12, f"{key} eta_sites mismatch: {e['eta_sites']} vs {expected_eta_sites}"
         g0 = e["ball_gauss"]["0"]
         assert abs(g0["M_mean"][1] - 1.4) / 1.4 < 0.05, f"{key} gauss M2 drift: {g0['M_mean'][1]}"
         for wk, fg in e["flux_gauss"].items():
@@ -509,8 +511,11 @@ def check_summary_matches(summary, analytic, orig, rk, fixed):
         se = summary["fixed_ensembles"][key]
         assert abs(se["Re_lambda"] - fe["Re_lambda"]) < 1e-5
         assert abs(se["kmax_over_keta"] - fe["kmax_over_keta"]) < 1e-5
+        assert abs(se["eta_sites"] - fe["eta_sites"]) < 1e-6
         assert abs(se["max_budget_error"] - fe["max_budget_error"]) < 1e-9
         for rad_s, bv in fe["ball"].items():
+            assert abs(se["ball"][rad_s]["r_over_eta"] - bv["r_over_eta"]) < 1e-5
+            assert abs(se["ball_gauss"][rad_s]["r_over_eta"] - fe["ball_gauss"][rad_s]["r_over_eta"]) < 1e-5
             assert abs(se["ball"][rad_s]["M_mean"][1] - bv["M_mean"][1]) < 1e-5
             assert abs(se["ball"][rad_s]["M_mean"][3] - bv["M_mean"][3]) < 1e-4
             assert abs(se["ball"][rad_s]["kurt"] - bv["kurt"]) < 1e-4
@@ -520,6 +525,8 @@ def check_summary_matches(summary, analytic, orig, rk, fixed):
                 assert abs(se["slopes"][s_k]["gauss_tau2_to_6"][q] - sv["gauss_tau2_to_6"][q]) < 1e-5
                 assert abs(se["slopes"][s_k]["excess_tau2_to_6"][q] - sv["excess_tau2_to_6"][q]) < 1e-5
         for w_s, fv in fe["flux"].items():
+            assert abs(se["flux"][w_s]["l_over_eta"] - fv["l_over_eta"]) < 1e-5
+            assert abs(se["flux_gauss"][w_s]["l_over_eta"] - fe["flux_gauss"][w_s]["l_over_eta"]) < 1e-5
             assert abs(se["flux"][w_s]["mean_over_eps"] - fv["mean_over_eps"]) < 1e-5
             assert abs(se["flux"][w_s]["skew"] - fv["skew"]) < 1e-4
             assert abs(se["flux"][w_s]["kurt"] - fv["kurt"]) < 1e-4

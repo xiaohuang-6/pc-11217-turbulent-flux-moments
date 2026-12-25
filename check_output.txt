@@ -5,7 +5,7 @@
 [PASS] Differential & RK3 checks: |Ek_orig-Ek_fixFE|=4.00e-10, n48_eps0 FE/RK3=215.4x, dt/dt2=7.513x, forced FE/RK3=66.8x
 [PASS] 44-run solve_fixed ensembles: n96 max|budg|=5.44e-05, herm=7.5e-17, div=7.7e-16, pars_eps=4.8e-14, pars_flux=8.0e-14
 [PASS] n96 Re_lambda=34.5 r=0: M2=1.904, M4=30.81, kurt=17.67; 4->8 tau2 raw=-0.263 gauss=-0.136 excess=-0.127
-[PASS] n96 Pi_l (w=16, l/eta=3.25): <Pi>/eps=0.436, skew=1.85, kurt=10.08 (gauss=7.49), P(<0)=0.261
+[PASS] n96 Pi_l (w=16, l/eta=20.43): <Pi>/eps=0.436, skew=1.85, kurt=10.08 (gauss=7.49), P(<0)=0.261
 [PASS] summary.json cross-check matched raw data within tolerance
 [PASS] tamper test tamper_chi2_5_M2: rejected (PASS)
 [PASS] tamper test tamper_orig_budget_error: rejected (PASS)

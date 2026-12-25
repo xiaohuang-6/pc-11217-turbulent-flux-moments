@@ -94,35 +94,35 @@ All four DNS-resolved ensembles (`k_max/k_eta >= 1.345`) exhibit strictly monoto
 
 ### 5.2 Separating finite-radius Gaussian averaging from dynamical intermittency (`tau_q`)
 
-For `res_n96_nu012_kf2` (`Re_lambda = 34.5`, `eta = 4.92` sites):
+For `res_n96_nu012_kf2` (`Re_lambda = 34.5`, box length `L_box = 2*pi ≈ 122.6 eta`, grid spacing `dx = 2*pi/96 = 1.28 eta`, `eta = n/(2*pi*k_eta) = 0.783` sites, Taylor microscale `lambda/eta = 11.6`, integral scale `L_int = 0.947 ≈ 18.5 eta`):
 
 | Interval (`r / eta`) | Quantity | `q = 2` | `q = 3` | `q = 4` | `q = 5` | `q = 6` |
 |----------------------|----------|--------:|--------:|--------:|--------:|--------:|
-| `4 -> 8` (`0.81 -> 1.63`) | Raw DNS `tau_q` | -0.263 | -0.744 | -1.394 | -2.168 | -3.031 |
-| `4 -> 8` (`0.81 -> 1.63`) | Matched Gaussian `tau_q^G` | -0.136 | -0.398 | -0.777 | -1.256 | -1.821 |
-| `4 -> 8` (`0.81 -> 1.63`) | **Excess `tau_q - tau_q^G`** | `-0.127 ± 0.004` | `-0.345 ± 0.014` | `-0.617 ± 0.029` | `-0.913 ± 0.051` | `-1.210 ± 0.080` |
-| `8 -> 16` (`1.63 -> 3.25`) | Raw DNS `tau_q` | -0.159 | -0.461 | -0.892 | -1.432 | -2.064 |
-| `8 -> 16` (`1.63 -> 3.25`) | Matched Gaussian `tau_q^G` | -0.054 | -0.162 | -0.325 | -0.544 | -0.817 |
-| `8 -> 16` (`1.63 -> 3.25`) | **Excess `tau_q - tau_q^G`** | `-0.105 ± 0.002` | `-0.299 ± 0.008` | `-0.566 ± 0.019` | `-0.888 ± 0.038` | `-1.247 ± 0.065` |
+| `4 -> 8` (`5.11 -> 10.2`) | Raw DNS `tau_q` | -0.263 | -0.744 | -1.394 | -2.168 | -3.031 |
+| `4 -> 8` (`5.11 -> 10.2`) | Matched Gaussian `tau_q^G` | -0.136 | -0.398 | -0.777 | -1.256 | -1.821 |
+| `4 -> 8` (`5.11 -> 10.2`) | **Excess `tau_q - tau_q^G`** | `-0.127 ± 0.004` | `-0.345 ± 0.014` | `-0.617 ± 0.029` | `-0.913 ± 0.051` | `-1.210 ± 0.080` |
+| `8 -> 16` (`10.2 -> 20.4`) | Raw DNS `tau_q` | -0.159 | -0.461 | -0.892 | -1.432 | -2.064 |
+| `8 -> 16` (`10.2 -> 20.4`) | Matched Gaussian `tau_q^G` | -0.054 | -0.162 | -0.325 | -0.544 | -0.817 |
+| `8 -> 16` (`10.2 -> 20.4`) | **Excess `tau_q - tau_q^G`** | `-0.105 ± 0.002` | `-0.299 ± 0.008` | `-0.566 ± 0.019` | `-0.888 ± 0.038` | `-1.247 ± 0.065` |
 | Ref. (inertial range) | K62 log-normal (`mu = 0.25`) | -0.250 | -0.750 | -1.500 | -2.500 | -3.750 |
 | Ref. (inertial range) | She–Lévêque (1994) | -0.222 | -0.593 | -1.062 | -1.597 | -2.176 |
 
-Thus, **52%–60%** of the raw `4 -> 8` dissipation-crossover slope comes from finite-correlation-length ball averaging of a non-intermittent Gaussian field with the exact same spectrum. Fitting raw `4 -> 8` slopes directly against inertial-range `mu = 0.25` (Sreenivasan & Kailasnath 1993) would be a spurious coincidence.
+Thus, even across the viscous-to-Taylor crossover `r/eta = 5.11 -> 10.2` (approaching `lambda ≈ 11.6 eta`, while `L_int ≈ 18.5 eta`), **52%–60%** of the raw `4 -> 8` slope comes from finite-correlation-length ball averaging of a non-intermittent Gaussian field with the exact same spectrum (and **34%–40%** over `8 -> 16`, `r/eta = 10.2 -> 20.4`, which extends slightly past `L_int ≈ 18.5 eta`). Across all resolved runs, nonzero ball radii span `r/eta in [1.14, 20.4]` (with `L_int/eta = 11.3–18.5`), leaving no inertial separation `eta << r << L_int`. Fitting raw `4 -> 8` slopes directly against inertial-range `mu = 0.25` (Sreenivasan & Kailasnath 1993) would be a spurious coincidence. *(Revision note: `verify.py` previously computed `eta_sites = n/k_eta`, omitting the `2*pi` box length; this revision corrects it to `eta_sites = n/(2*pi*k_eta)`. All raw moments `M_q`, `tau_q`, `tau_q^G`, excess slopes, and flux statistics are unaffected.)*
 
 ### 5.3 Smooth Gaussian-filtered interscale kinetic-energy flux `Pi_l(x)`
 
-For `res_n96_nu012_kf2` (`Re_lambda = 34.5`):
+For `res_n96_nu012_kf2` (`Re_lambda = 34.5`, `eta = 0.783` sites, `L_int = 0.947 ≈ 18.5 eta`):
 
 | `w` (`l/eta`) | `<Pi_l>/eps_nu` | `Var/<Pi_l>^2` | `skew` | `kurt` | `P(Pi_l < 0)` | Gauss `<Pi>/eps` | Gauss `skew` | Gauss `kurt` | Gauss `P(<0)` |
 |---------------|----------------:|---------------:|-------:|-------:|--------------:|-----------------:|-------------:|-------------:|--------------:|
-| `2` (`0.41`) | 0.071 | `99.1 ± 16.1` | `0.33 ± 0.12` | `6.22 ± 0.74` | `0.462 ± 0.004` | 0.001 | 0.02 | 4.55 | 0.500 |
-| `4` (`0.81`) | 0.207 | `12.3 ± 1.5` | `1.32 ± 0.19` | `9.78 ± 1.51` | `0.398 ± 0.006` | 0.002 | 0.02 | 4.70 | 0.498 |
-| `8` (`1.63`) | 0.408 | `4.1 ± 0.2` | `2.15 ± 0.16` | `13.49 ± 1.44` | `0.306 ± 0.010` | 0.007 | 0.03 | 6.30 | 0.495 |
-| `16` (`3.25`) | 0.436 | `2.9 ± 0.1` | `1.85 ± 0.08` | `10.08 ± 0.50` | `0.261 ± 0.007` | 0.013 | 0.05 | 7.49 | 0.492 |
+| `2` (`2.55`) | 0.071 | `99.1 ± 16.1` | `0.33 ± 0.12` | `6.22 ± 0.74` | `0.462 ± 0.004` | 0.001 | 0.02 | 4.55 | 0.500 |
+| `4` (`5.11`) | 0.207 | `12.3 ± 1.5` | `1.32 ± 0.19` | `9.78 ± 1.51` | `0.398 ± 0.006` | 0.002 | 0.02 | 4.70 | 0.498 |
+| `8` (`10.2`) | 0.408 | `4.1 ± 0.2` | `2.15 ± 0.16` | `13.49 ± 1.44` | `0.306 ± 0.010` | 0.007 | 0.03 | 6.30 | 0.495 |
+| `16` (`20.4`) | 0.436 | `2.9 ± 0.1` | `1.85 ± 0.08` | `10.08 ± 0.50` | `0.261 ± 0.007` | 0.013 | 0.05 | 7.49 | 0.492 |
 
 Three robust physical conclusions emerge:
-1. **Absence of an inertial plateau:** `<Pi_l>/eps_nu` peaks at `0.436` (well below `1.0`), directly confirming that viscous dissipation overlaps forcing at `Re_lambda = 34.5`.
-2. **Cubic-Gaussian kurtosis baseline:** Even with zero mean flux (`<Pi_l^G>/eps_nu <= 0.013`), zero skewness (`|skew^G| <= 0.05`), and symmetric backscatter (`P^G(<0) ~ 0.49–0.50`), random-phase Gaussian fields produce `kurt(Pi_l^G) = 4.55–7.49` solely from the cubic nonlinearity of `Pi_l`. DNS dynamical intermittency drives `skew` up to `+2.15` and `kurt` up to `13.49` (`~+7.2` excess over the cubic Gaussian baseline at `w = 8`), while lowering backscatter to `P(<0) = 0.261` at peak cascade (`w = 16`).
+1. **Absence of an inertial plateau:** `<Pi_l>/eps_nu` peaks at `0.436` at `w = 16` (`l = 2*pi*16/96 = 1.047 ≈ 20.4 eta ≈ 1.11 L_int`, slightly larger than the integral scale `L_int ≈ 18.5 eta`, where `G_l^2(k_f = 2) = 0.694` and the half-power scale `k_half = sqrt(12 ln 2)/l = 2.75` already impinges on the forcing shell), well below `1.0`. Because forcing and viscous dissipation directly overlap across the narrow `L_int/eta ≈ 18.5` span, no inertial plateau forms at `Re_lambda = 34.5`.
+2. **Cubic-Gaussian kurtosis baseline:** Even with zero mean flux (`<Pi_l^G>/eps_nu <= 0.013`), zero skewness (`|skew^G| <= 0.05`), and symmetric backscatter (`P^G(<0) ~ 0.49–0.50`), random-phase Gaussian fields produce `kurt(Pi_l^G) = 4.55–7.49` solely from the cubic nonlinearity of `Pi_l`. DNS dynamical intermittency drives `skew` up to `+2.15` and `kurt` up to `13.49` (`~+7.2` excess over the cubic Gaussian baseline at `w = 8, l = 10.2 eta`), while lowering backscatter to `P(<0) = 0.261` at peak cascade (`w = 16, l = 20.4 eta ≈ 1.11 L_int`).
 3. **Scale trend:** `Var(Pi_l)/<Pi_l>^2` decreases monotonically with increasing filter scale `l`, consistent qualitatively with the subfilter kinetic-energy flux variance benchmark in Section 6.1 of Vela-Martín (2025, `10.1017/jfm.2025.10685`).
 
 ## 6. Relation to verified literature
