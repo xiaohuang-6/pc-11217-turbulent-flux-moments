@@ -207,41 +207,86 @@ def moments_sharp_pair(a, b, kc: float, mode: str):
     return m * h1, m * h3, m * h0, m * h2
 
 
+def _Q_reg1_sharp(p, q, kc: float):
+    """Exact (13 Q0 + Q2)/15 for K_S = h - 1 on p < kc, q < kc (cancellation-free)."""
+    ok = (p + q) > kc
+    num = (kc - q) * (kc + q) - p * p
+    mhi = np.where(ok, np.clip(num / np.maximum(2.0 * p * q, 1e-300), -1.0, 1.0), 1.0)
+    return np.where(ok, (0.5 / 15.0) * (13.0 * (1.0 - mhi) + (1.0 - mhi ** 3) / 3.0), 0.0)
+
+
+def _Q_gt_sharp(p, q, kc: float):
+    """Exact (13 Q0 + Q2)/15 for K = 1[s < kc] with max(p,q) > kc (cancellation-free)."""
+    d = np.abs(p - q)
+    ok = d < kc
+    one_plus_mh = np.where(ok, np.clip((kc - d) * (kc + d) / np.maximum(2.0 * p * q, 1e-300), 0.0, 2.0), 0.0)
+    mh = one_plus_mh - 1.0
+    q0 = 0.5 * one_plus_mh
+    q2 = (mh ** 3 + 1.0) / 6.0
+    return np.where(ok, (13.0 * q0 + q2) / 15.0, 0.0)
+
+
 def exact_S12_sharp(spec_fn, kc: float, kmin: float, kmax: float, mode: str,
-                    np_: int = 120, ns: int = 48, nq: int = 32) -> float:
-    """Exact (p, s, q) quadrature eliminating the p ~ q >> kc thin-strip error."""
-    xs, ws = gl01(ns)
-    s = kc * xs
-    ds = kc * ws
-    segs = [
-        seg_grid(max(kc, kmin), min(2.0 * kc, kmax), np_ // 2, log=False),
-        seg_grid(max(2.0 * kc, kmin), kmax, np_ // 2, log=True),
-    ]
-    xq, wq = gl01(nq)
+                    nt: int = 96, nw: int = 48) -> float:
+    """Exact desingularized (p, q) quadrature using analytical angular moments.
+
+    Eliminates BOTH the p ~ q >> kc thin-strip error AND the p ~ s ~ kc, q -> 0
+    IR sweeping quadrature error using q = kc * t^3 and v = p - q.
+    """
     total = 0.0
-    for pg, dpg in segs:
-        if len(pg) == 0:
-            continue
-        p3 = pg[:, None, None]
-        s3 = s[None, :, None]
-        q_lo = np.maximum(kmin, np.abs(p3 - s3))
-        q_hi = np.minimum(kmax, p3 + s3)
-        ok = q_hi > q_lo
-        q3 = q_lo + np.where(ok, q_hi - q_lo, 0.0) * xq[None, None, :]
-        dq3 = np.where(ok, q_hi - q_lo, 0.0) * wq[None, None, :]
-        mu = np.clip((s3 * s3 - p3 * p3 - q3 * q3) / (2.0 * p3 * q3), -1.0, 1.0)
-        sym = np.where(q3 < kc, 2.0, 1.0)
-        ker = (13.0 + mu * mu) / 15.0 * (0.5 * s3 / (p3 * q3)) * sym
-        total += float(np.sum(spec_fn(p3) * spec_fn(q3) * ker * dpg[:, None, None] * ds[None, :, None] * dq3))
+    xt, wt = gl01(nt)
+    xw, ww = gl01(nw)
+    # Region 1: p < kc, q < kc (sharp_f only; K_S^2 = 1 - h)
     if mode == "sharp_f" and kc > kmin:
-        lo_a = max(kmin, 1e-6 * kc)
-        pl, dpl = seg_grid(lo_a, min(kc, kmax), np_ // 2, log=True)
-        if len(pl):
-            p2, q2 = pl[:, None], pl[None, :]
-            ok = (p2 + q2) > kc
-            mlo = np.where(ok, np.clip((kc * kc - p2 * p2 - q2 * q2) / (2.0 * p2 * q2), -1.0, 1.0), 1.0)
-            ang = 0.5 / 15.0 * (13.0 * (1.0 - mlo) + (1.0 - mlo ** 3) / 3.0)
-            total += float(np.sum(spec_fn(p2) * spec_fn(q2) * ang * dpl[:, None] * dpl[None, :]))
+        p_hi = min(kc, kmax)
+        half = 0.5 * kc
+        if p_hi > half:
+            p_lo_a = max(kmin, kc - p_hi)
+            if half > p_lo_a:
+                t0, t1 = (p_lo_a / kc) ** (1.0 / 3.0), 0.5 ** (1.0 / 3.0)
+                t = t0 + (t1 - t0) * xt
+                dt = (t1 - t0) * wt
+                p = kc * t ** 3
+                dp = 3.0 * kc * t ** 2 * dt
+                q_lo = np.maximum(kmin, kc - p[:, None])
+                span = np.maximum(0.0, p_hi - q_lo)
+                q = q_lo + span * xw[None, :]
+                dq = span * ww[None, :]
+                r1a = float(np.sum(dp * spec_fn(p) * np.sum(dq * spec_fn(q) * _Q_reg1_sharp(p[:, None], q, kc), axis=1)))
+                total += 2.0 * r1a
+            sp_c = p_hi - half
+            p = half + sp_c * xt
+            dp = sp_c * wt
+            q = half + sp_c * xw
+            dq = sp_c * ww
+            total += float(np.sum(dp[:, None] * dq[None, :] * spec_fn(p[:, None]) * spec_fn(q[None, :]) * _Q_reg1_sharp(p[:, None], q[None, :], kc)))
+    # Region 2: q < kc, p > kc (x2 symmetry for p < kc, q > kc)
+    if kc > kmin and kmax > kc:
+        t0, t1 = (kmin / kc) ** (1.0 / 3.0), 1.0
+        t = t0 + (t1 - t0) * xt
+        dt = (t1 - t0) * wt
+        q = kc * t ** 3
+        dq = 3.0 * kc * t ** 2 * dt
+        p_hi = np.minimum(kmax, kc + q[:, None])
+        span = np.maximum(0.0, p_hi - kc)
+        p = kc + span * xw[None, :]
+        dp = span * ww[None, :]
+        r2 = float(np.sum(dq * spec_fn(q) * np.sum(dp * spec_fn(p) * _Q_gt_sharp(p, q[:, None], kc), axis=1)))
+        total += 2.0 * r2
+    # Region 3: p > kc, q > kc (x2 symmetry for q <= p; v = p - q in [0, min(kc, p - kc)])
+    if kmax > kc:
+        s0, s1 = math.log(max(1e-10 * kc, 1e-12)), math.log(kmax - kc)
+        s = s0 + (s1 - s0) * xt
+        ds = (s1 - s0) * wt
+        ep = np.exp(s)
+        p = kc + ep
+        dp = ep * ds
+        v_hi = np.minimum(kc, ep)
+        v = v_hi[:, None] * xw[None, :]
+        dv = v_hi[:, None] * ww[None, :]
+        q = p[:, None] - v
+        r3 = float(np.sum(dp * spec_fn(p) * np.sum(dv * spec_fn(q) * _Q_gt_sharp(p[:, None], q, kc), axis=1)))
+        total += 2.0 * r3
     return total
 
 
@@ -412,6 +457,13 @@ def main():
               f"| Sf={sf['total']:.4f} (DNS={r['var_sharp']:.3f}, x{rec['ratio_Sf_dns_over_thy']:.2f}) "
               f"| Sp={sp_['total']:.4f} | Sf/G={rec['Sf_over_G_thy']:.2f} (DNS={r['var_ratio_s_over_g']:.2f})")
 
+    print("\n=== MATCHED FINITE-BOX H1 (k in [1, 341], C_K=1.6) SHARP P-SFS ===")
+    h1_box = {}
+    for kc in [3, 5, 7, 9, 12, 20, 30, 40]:
+        rp = two_loop_var("sharp_p", k41, float(kc), 1.0, 341.0, 80, 100)
+        h1_box[str(kc)] = rp
+        print(f"  kc={kc:2d}: Var_G^P={rp['total']:.5f} (I12={rp['I12']:.5f}, I34={rp['I34']:.5f}, I56={rp['I56']:.5f})")
+
     edqnm = exact_edqnm_calibration()
     print("\n=== THEOREM 4: EXACT 1-LOOP EDQNM FLUX CALIBRATION ===")
     print(f"  J_EDQNM = {edqnm['J_kraichnan_edqnm']:.6f}")
@@ -430,6 +482,7 @@ def main():
         "k41_2loop_convergence": conv,
         "slope_scan_unit_CK": slope_scan,
         "finite_re_pope_vs_2004": finite_re,
+        "h1_finite_box_psfs": h1_box,
         "edqnm_calibration": edqnm,
         "forensic_2004_fig4": ac_rows,
     }

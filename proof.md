@@ -117,18 +117,20 @@ with $g_1 = -\frac{1}{2}(M_1 - M_3)$, $g_2 = M_1 + g_1$, $A_r(k) = \int k' \hat 
 - **Cross-vertex pairs $I_{34}$ and $I_{56}$:**
   $$I_{34} = \int E(k)\bigl[6 A_1(k)^2 + 2 A_1(k) A_2(k)\bigr]\,dk, \qquad I_{56} = \int E(k)\bigl[2 A_1(k)^2 + 6 A_1(k) A_2(k)\bigr]\,dk.$$
 
-For sharp filters, $I_{12}$ has a thin ridge near $p \approx q \gg k_c$ with $s < k_c$; `theory_exact.py:exact_S12_sharp()` integrates this ridge exactly in $(p, s, q)$ coordinates. Note that in the Clark limit ($\ell k_{\max} \ll 1$), `verify.py:check_clark_limit_of_2loop()` confirms $I_{12} + I_{34} + I_{56}$ reproduces Theorem 2's exact rational $44/225$ (rel. error $< 2\times 10^{-4}$ at $\ell k_0 = 0.01$).
+For sharp filters, $I_{12}$ has both a thin ridge near $p \approx q \gg k_c$ ($s < k_c$) and an integrable IR sweeping corner near $p \sim s \sim k_c, q \to 0$ (where the active width in $p$ is $q$, giving integrand $\propto q E(q) \sim q^{1-\alpha}$). `theory_exact.py:exact_S12_sharp()` integrates directly over $(p, q)$ with cancellation-free analytical angular moments $Q_0, Q_2$ and desingularized variables $q = k_c t^3$ (and $p = k_c t^3$ in $p,q<k_c$) plus $v = p - q$ for $p,q>k_c$. For K41 ($\alpha = 5/3$), $q^{1-\alpha} = q^{-2/3}$ is integrable as $k_{\min} \to 0$ (mapped smoothly to $O(1)$ by $t^3$), whereas for $\alpha \ge 2$ the sharp-filter sweeping integral diverges as $k_{\min} \to 0$ ($\propto \ln(k_c/k_{\min})$ at $\alpha = 2$, $\propto k_{\min}^{2-\alpha}$ for $\alpha > 2$). In the Clark limit ($\ell k_{\max} \ll 1$), `verify.py:check_clark_limit_of_2loop()` confirms $I_{12} + I_{34} + I_{56}$ reproduces Theorem 2's exact rational $44/225$ (rel. error `4.42e-9` at $\ell k_0 = 0.01$).
 
 ### 5.1 Pure K41 Convergence ($C_K = 1.6, \varepsilon = 1$)
 
 | Wavenumber range $[k_{\min}, k_{\max}]$ | Gaussian F-SFS ($I_{12} / I_{34} / I_{56}$) | Sharp F-SFS ($I_{12} / I_{34} / I_{56}$) | Sharp P-SFS ($I_{12} / I_{34} / I_{56}$) | $\mathrm{Sf}/\mathrm{G}$ | $\mathrm{Sp}/\mathrm{G}$ |
 |---|---:|---:|---:|---:|---:|
-| $[10^{-2}, 10^2]$ | `0.328378` (`0.47654 / -0.01297 / -0.13519`) | `6.23053` (`6.56726 / -0.01933 / -0.31740`) | `2.41446` (`2.49728 / -0.00650 / -0.07631`) | `18.97` | `7.35` |
-| $[10^{-3}, 10^3]$ | `0.330259` (`0.47937 / -0.01305 / -0.13606`) | `6.87820` (`7.21754 / -0.01948 / -0.31986`) | `2.73482` (`2.81884 / -0.00657 / -0.07745`) | `20.83` | `8.28` |
-| $[10^{-4}, 10^4]$ | `0.330346` (`0.47950 / -0.01305 / -0.13610`) | `6.82038` (`7.15970 / -0.01948 / -0.31985`) | `2.73501` (`2.81911 / -0.00658 / -0.07752`) | `20.65` | `8.28` |
-| $[10^{-5}, 10^5]$ | **`0.330350`** (`0.47951 / -0.01305 / -0.13611`) | **`6.77954`** (`7.11871 / -0.01944 / -0.31972`) | **`2.73501`** (`2.81912 / -0.00659 / -0.07753`) | **`20.52`** | **`8.28`** |
+| $[10^{-2}, 10^2]$ | `0.328378` (`0.47654 / -0.01297 / -0.13519`) | `6.22646` (`6.56319 / -0.01933 / -0.31740`) | `2.41430` (`2.49711 / -0.00650 / -0.07631`) | `18.96` | `7.35` |
+| $[10^{-3}, 10^3]$ | `0.330259` (`0.47937 / -0.01305 / -0.13606`) | `7.19482` (`7.53416 / -0.01948 / -0.31986`) | `2.89438` (`2.97840 / -0.00657 / -0.07745`) | `21.79` | `8.76` |
+| $[10^{-4}, 10^4]$ | `0.330346` (`0.47950 / -0.01305 / -0.13610`) | `7.64038` (`7.97970 / -0.01948 / -0.31985`) | `3.11706` (`3.20117 / -0.00658 / -0.07752`) | `23.13` | `9.44` |
+| $[10^{-5}, 10^5]$ | **`0.330350`** (`0.47951 / -0.01305 / -0.13611`) | **`7.84630`** (`8.18546 / -0.01944 / -0.31972`) | **`3.21964`** (`3.30375 / -0.00659 / -0.07753`) | **`23.75`** | **`9.75`** |
 
-**Spectral-slope scan** ($E(k) = k^{-\alpha}$, $k \in [10^{-3}, 10^3]$, $\ell = k_c = 1$): the Sharp-to-Gaussian variance ratio increases strictly monotonically with spectral steepness $\alpha$: `8.15` ($\alpha=1.0$), `12.55` ($1.3$), `16.55` ($1.5$), `20.83` ($5/3$), `33.22` ($2.0$), `48.60` ($2.3$), `58.35` ($2.6$).
+As $k_{\min} \to 0$ and $k_{\max} \to \infty$ (checked at $[10^{-9}, 10^8]$), the sharp-filter values approach $\langle \Pi^2\rangle_G^{\mathrm{Sharp\,F}}/\varepsilon^2 \approx 8.016$ and $\langle \Pi^2\rangle_G^{\mathrm{Sharp\,P}}/\varepsilon^2 \approx 3.304$ (finite-IR convergence scales as $O((k_{\min}/k_c)^{1/3})$).
+
+**Spectral-slope scan** ($E(k) = k^{-\alpha}$, fixed IR/UV cutoffs $k \in [10^{-3}, 10^3]$, $\ell = k_c = 1$): the Sharp-to-Gaussian variance ratio increases strictly monotonically with spectral steepness $\alpha$: `8.16` ($\alpha=1.0$), `12.65` ($1.3$), `16.90` ($1.5$), `21.79` ($5/3$), `38.87` ($2.0$), `69.53` ($2.3$), `110.41` ($2.6$). *Important cutoff disclosure:* for $\alpha \ge 2$, the sharp-filter values diverge as $k_{\min} \to 0$ (random-sweeping IR divergence), whereas the Gaussian-filter variance stays IR-finite for $\alpha < 3$.
 
 ### 5.2 Comparison Against Published High-Re DNS Data
 
@@ -138,31 +140,31 @@ Using the finite-Re Pope model spectrum $E(k) = C_K k^{-5/3}\exp[-5.2((k\eta)^4 
 
 | $q$ | $q\eta$ | $\mathrm{Var}_G^{\mathrm{Gauss}}$ | DNS Gauss | $R_I^{\mathrm{Gauss}}$ | $\mathrm{Var}_G^{\mathrm{Sharp\,F}}$ | DNS Sharp F | $R_I^{\mathrm{Sharp\,F}}$ | $\mathrm{Sf}/\mathrm{G}$ (thy) | $\mathrm{Sf}/\mathrm{G}$ (DNS) |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `2` | `0.007` | `0.0996` | `1.365` | `13.71` | `0.8251` | `13.115` | `15.90` | `8.29` | `9.61` |
-| `4` | `0.013` | `0.2092` | `1.421` | `6.79` | `2.3872` | `10.326` | `4.33` | `11.41` | `7.27` |
-| `8` | `0.027` | `0.2767` | `1.588` | `5.74` | `3.6628` | `9.659` | `2.64` | `13.24` | `6.08` |
-| `16` | `0.053` | `0.3076` | `2.129` | `6.92` | `4.6306` | `12.335` | `2.66` | `15.06` | `5.79` |
-| `32` | `0.107` | `0.3143` | `2.751` | `8.75` | `5.3434` | `18.816` | `3.52` | `17.00` | `6.84` |
-| `64` | `0.214` | `0.2708` | `2.630` | `9.71` | `5.5951` | `22.199` | `3.97` | `20.66` | `8.44` |
-| `128` | `0.428` | `0.1341` | `1.403` | `10.47` | `3.4574` | `11.628` | `3.36` | `25.78` | `8.29` |
-| `256` | `0.856` | `0.0274` | `0.370` | `13.53` | `0.3200` | `1.769` | `5.53` | `11.69` | `4.78` |
+| `2` | `0.007` | `0.0996` | `1.365` | `13.71` | `0.8250` | `13.115` | `15.90` | `8.29` | `9.61` |
+| `4` | `0.013` | `0.2092` | `1.421` | `6.79` | `2.3873` | `10.326` | `4.33` | `11.41` | `7.27` |
+| `8` | `0.027` | `0.2767` | `1.588` | `5.74` | `3.6630` | `9.659` | `2.64` | `13.24` | `6.08` |
+| `16` | `0.053` | `0.3076` | `2.129` | `6.92` | `4.6302` | `12.335` | `2.66` | `15.05` | `5.79` |
+| `32` | `0.107` | `0.3143` | `2.751` | `8.75` | `5.3437` | `18.816` | `3.52` | `17.00` | `6.84` |
+| `64` | `0.214` | `0.2708` | `2.630` | `9.71` | `5.5985` | `22.199` | `3.97` | `20.68` | `8.44` |
+| `128` | `0.428` | `0.1341` | `1.403` | `10.47` | `3.4661` | `11.628` | `3.35` | `25.85` | `8.29` |
+| `256` | `0.856` | `0.0274` | `0.370` | `13.53` | `0.3190` | `1.769` | `5.54` | `11.66` | `4.78` |
 
-#### Comparison B: Buzzicotti et al. (*arXiv:1706.03219v3*, data-set `H1`, $1024^3$, hyperviscous $\alpha = 2$)
+#### Comparison B: Buzzicotti et al. (*arXiv:1706.03219v3*, data-set `H1`, $1024^3$, hyperviscous $\alpha = 2$, $k \in [1, 341]$)
 
-In `fig6a.pdf` and `fig7a.pdf` of *arXiv:1706.03219v3*, the caption (`postprint.tex:1051-1052, 1071-1072`) states that $\tilde\Pi^\Delta$ (F-SFS) and $\bar\Pi^\Delta + \bar\Pi^\Delta_L$ are vertically shifted for presentational clarity (coinciding at $k_c = 20$), whereas **$\bar\Pi^\Delta$ (Sharp P-SFS, open squares) is strictly unshifted**. Comparing the exact unshifted `H1` P-SFS second moment $\langle (\bar\Pi^\Delta / \varepsilon)^2\rangle$ (`data/buzzicotti_1706_h1.json`) against our pure-K41 2-loop Gaussian P-SFS prediction `2.73501`:
+In `fig6a.pdf` and `fig7a.pdf` of *arXiv:1706.03219v3*, the caption (`postprint.tex:1051-1052, 1071-1072`) states that $\tilde\Pi^\Delta$ (F-SFS) and $\bar\Pi^\Delta + \bar\Pi^\Delta_L$ are vertically shifted for presentational clarity (coinciding at $k_c = 20$), whereas **$\bar\Pi^\Delta$ (Sharp P-SFS, open squares) is strictly unshifted**. Critically, `fig6a.pdf` plots the **uncentered** second moment $\langle (\bar\Pi^\Delta/\varepsilon)^2\rangle$, not the central variance $\mathrm{Var}(\bar\Pi^\Delta/\varepsilon) = \langle (\bar\Pi^\Delta/\varepsilon)^2\rangle - \langle \bar\Pi^\Delta/\varepsilon\rangle^2$. Because $\bar\Pi^\Delta$ is a sharp Galerkin projector with inertial-range mean flux $\langle \bar\Pi^\Delta\rangle/\varepsilon \approx 1$, the central DNS variance is $\langle (\bar\Pi^\Delta/\varepsilon)^2\rangle - 1$ (while for a Gaussian field $\langle \bar\Pi^\Delta\rangle_G = 0$, so $\mathrm{Var}_G^P = \langle (\bar\Pi^\Delta/\varepsilon)^2\rangle_G$). Moreover, at low $k_c \in [3, 20]$ in a periodic box ($k_{\min} = 1, k_{\max} = 341$), finite-box IR truncation substantially lowers $\mathrm{Var}_G^P$ below the infinite-domain limit `3.304` by $O((k_{\min}/k_c)^{1/3})$. Comparing against the **matched finite-box** pure-K41 prediction $\mathrm{Var}_G^P(k_c; [1, 341])$ ($C_K = 1.6, \varepsilon = 1$; note `fig1a.pdf` of `H1` indicates $C_K \approx 1.45\text{--}1.6$ in the inertial range):
 
-| $k_c = \pi/\Delta$ | DNS P-SFS $\langle (\bar\Pi^\Delta/\varepsilon)^2\rangle$ | $R_I^{\mathrm{P\text{-}SFS}} = \mathrm{DNS}/\mathrm{Var}_G$ | DNS P-SFS Skewness (`fig7a`) | DNS P-SFS Flatness (`fig7b`) |
-|---:|---:|---:|---:|---:|
-| `3` | `3.495` | `1.28` | `2.028` | `6.495` |
-| `5` | `4.433` | `1.62` | `2.195` | `9.431` |
-| `7` | `4.540` | `1.66` | `2.231` | `9.259` |
-| `9` | `4.645` | `1.70` | `2.366` | `10.392` |
-| `12` | `4.903` | `1.79` | `2.641` | `15.041` |
-| `20` | `5.723` | `2.09` | `3.038` | `21.407` |
-| `30` | `7.559` | `2.76` (bottleneck) | `3.279` | `29.466` |
-| `40` | `10.047` | `3.67` (bottleneck) | `3.332` | `42.788` |
+| $k_c = \pi/\Delta$ | $\mathrm{Var}_G^P([1,341])$ | DNS $\langle (\bar\Pi^\Delta/\varepsilon)^2\rangle$ | DNS $\mathrm{Var}(\bar\Pi^\Delta/\varepsilon)$ | $R_I^{\mathrm{cent}} = \mathrm{Var}_{\mathrm{DNS}}/\mathrm{Var}_G^P$ | $R_I^{\mathrm{unc}}$ | DNS Skew (`fig7a`) | DNS Flat (`fig7b`) |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| `3` | `0.5623` | `3.495` | `2.495` | `4.44` | `6.22` | `2.028` | `6.495` |
+| `5` | `0.9260` | `4.433` | `3.433` | `3.71` | `4.79` | `2.195` | `9.431` |
+| `7` | `1.1579` | `4.540` | `3.540` | `3.06` | `3.92` | `2.231` | `9.259` |
+| `9` | `1.3220` | `4.645` | `3.645` | `2.76` | `3.51` | `2.366` | `10.392` |
+| `12` | `1.4981` | `4.903` | `3.903` | `2.61` | `3.27` | `2.641` | `15.041` |
+| `20` | `1.7781` | `5.723` | `4.723` | `2.66` | `3.22` | `3.038` | `21.407` |
+| `30` | `1.9711` | `7.559` | `6.559` | `3.33` (bottleneck) | `3.83` | `3.279` | `29.466` |
+| `40` | `2.0936` | `10.047` | `9.047` | `4.32` (bottleneck) | `4.80` | `3.332` | `42.788` |
 
-**Central finding:** The zero-free-parameter 2-loop Gaussian baseline accounts for **48%-78%** of the inertial-range P-SFS variance in `H1` ($k_c \in [3, 20]$), **25%-38%** of Sharp F-SFS variance (`arXiv:2004.14453`, $q \in [4, 64]$), and **10%-17%** of Gaussian F-SFS variance (`arXiv:2004.14453`, $q \in [4, 64]$). The published ~10x-20x variance gap between sharp and Gaussian filters is largely a **kinematic Gaussian-phase effect** (`20.52x` for pure K41 F-SFS; `8.28x` for P-SFS), and the residual non-Gaussian intermittency amplification $R_I = \mathrm{Var}_{\mathrm{DNS}}/\mathrm{Var}_G$ is strongly filter-dependent (strongest for the spatially local Gaussian filter, weakest for the double-filtered P-SFS projector).
+**Central finding:** Using matched finite-box spectra and central variances throughout, the zero-free-parameter 2-loop Gaussian baseline accounts for **`23%-38%`** of the inertial-range Sharp P-SFS central variance in `H1` ($k_c \in [3, 20]$, $R_I^{\mathrm{cent}} \in [2.61, 4.44]$), **`25%-38%`** of Sharp F-SFS variance (`arXiv:2004.14453`, $q \in [4, 64]$, $R_I \in [2.64, 4.33]$), and **`10%-17%`** of Gaussian F-SFS variance (`arXiv:2004.14453`, $q \in [4, 64]$, $R_I \in [5.74, 9.71]$). Both sharp projectors therefore exhibit nearly identical intermittency amplification (`~2.6x-4.4x`), while the spatially local Gaussian filter exhibits ~2x-3x stronger non-Gaussian amplification (`~5.7x-9.7x`) and the published ~10x-20x sharp-vs-Gaussian variance gap is largely kinematic (`23.75x` pure K41 F-SFS; `9.75x` P-SFS on $[10^{-5}, 10^5]$).
 
 *Caveat on `Spectrum.eps`:* Digitization of the 8 filter-scale markers in `arXiv:2004.14453v1` Fig. 1 (`Spectrum.eps`) gives $2\nu\int k^2 E(k)\,dk \approx 2.04$ (a factor of $\sim 2$ above $\varepsilon = 1$, consistent with a factor-2 plotting convention $\sum|\hat u|^2$ vs $\frac{1}{2}\sum|\hat u|^2$). We therefore use the standard K41 value $C_K = 1.6$ with $\varepsilon = 1$ explicitly stated in `EnergyFlux.tex:324-325`.
 
@@ -260,11 +262,11 @@ Multiplying $K_{\mathrm{gauss}}^{\mathrm{plot}}$ by $(\mathrm{Var}_{\mathrm{shar
 
 ## 9. Verification
 
-Run `sh verify.sh`. It executes `verify.py` (9 fail-closed checks covering Theorems 2-4, `arXiv:2004.14453v1`, `arXiv:1706.03219v3`, archived $N=64^3/96^3$ ensembles, and a fresh deterministic $N=32^3$ FFT check) and `tamper_test.py` (6/6 adversarial mutations rejected). Two consecutive runs produce byte-identical `check_output.txt`.
+Run `sh verify.sh`. It executes `verify.py` (9 fail-closed checks covering Theorems 2-4, `arXiv:2004.14453v1`, matched finite-box centered `arXiv:1706.03219v3` `H1`, archived $N=64^3/96^3$ ensembles, and a fresh deterministic $N=32^3$ FFT check) and `tamper_test.py` (7/7 adversarial mutations rejected). Two consecutive runs produce byte-identical `check_output.txt`.
 
 ## 10. References
 
 1. A. Alexakis and S. Chibbaro, *On the local energy flux of turbulent flows*, arXiv:2004.14453v1 (2020).
-2. M. Buzzicotti, M. Linkmann, H. Aluie, L. Biferale, and J. Brasseur, *Effect of filter type on the statistics of energy transfer between resolved and subfilter scales from a-priori analysis of direct numerical simulations of isotropic turbulence*, arXiv:1706.03219v3 (2017).
+2. M. Buzzicotti, M. Linkmann, H. Aluie, L. Biferale, J. Brasseur, and C. Meneveau, *Effect of filter type on the statistics of energy transfer between resolved and subfilter scales from a-priori analysis of direct numerical simulations of isotropic turbulence*, arXiv:1706.03219v3 (2017).
 3. M. K. Verma, *Turbulence: A Nonequilibrium Field Theory*, *La Rivista del Nuovo Cimento* (2025), arXiv:2501.19367v2.
 4. A. Das and J. K. Bhattacharjee, *Log normal intermittency and randomly stirred fluids*, *EPL* **26**, 527-532 (1994), doi:10.1209/0295-5075/26/7/009 (as cited in *arXiv:2501.19367v2*).

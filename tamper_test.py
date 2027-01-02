@@ -35,6 +35,9 @@ def run_tamper_tests() -> None:
         # Push H1 P-SFS flatness below S^2 + 1
         d["buzz"]["fig7b.pdf"]["PSFS_barPi"][0][1] = 2.0
 
+    def mutate_h1_box(d):
+        d["theory"]["h1_finite_box_psfs"]["12"]["total"] += 0.5
+
     cases = [
         ("clark_rational_44_225_corrupted", mutate_clark),
         ("k41_2loop_sharp_f_shifted", mutate_2loop),
@@ -42,6 +45,7 @@ def run_tamper_tests() -> None:
         ("edqnm_skewness_hierarchy_inverted", mutate_edqnm_hier),
         ("forensic_cs_violation_factor_forged", mutate_forensic),
         ("buzzicotti_h1_cs_violated", mutate_buzz_cs),
+        ("h1_finite_box_psfs_corrupted", mutate_h1_box),
     ]
 
     caught = 0

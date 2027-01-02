@@ -135,6 +135,12 @@ def verify_all(data_dir: Path) -> None:
     assert rel_err(sf5["total"], ref5["sharp_f"]["total"]) < 1e-10
     assert rel_err(sp5["total"], ref5["sharp_p"]["total"]) < 1e-10
     assert rel_err(g5["total"], g4["total"]) < 1e-4
+    # Enforce strict IR/UV widening monotonicity on sharp-filter I12 (catches under-resolved IR grid!)
+    keys_w = ["1e-02_1e+02", "1e-03_1e+03", "1e-04_1e+04", "1e-05_1e+05"]
+    sf_i12 = [thy["k41_2loop_convergence"][k]["sharp_f"]["I12"] for k in keys_w]
+    sp_i12 = [thy["k41_2loop_convergence"][k]["sharp_p"]["I12"] for k in keys_w]
+    assert all(sf_i12[i] < sf_i12[i + 1] for i in range(3)), f"Non-monotone Sharp F I12: {sf_i12}"
+    assert all(sp_i12[i] < sp_i12[i + 1] for i in range(3)), f"Non-monotone Sharp P I12: {sp_i12}"
     assert g5["total"] > 0.0 and sf5["total"] > sp5["total"] > g5["total"]
     print(f"[CHECK 2] Theorem 3 pure K41 2-loop: PASS (G={g5['total']:.6f}, Sf={sf5['total']:.5f}, Sp={sp5['total']:.5f}, Sf/G={sf5['total']/g5['total']:.2f}, Sp/G={sp5['total']/g5['total']:.2f})")
 
@@ -212,18 +218,29 @@ def verify_all(data_dir: Path) -> None:
     min_m = min(r["margin_above_cs_lb"] for r in ac)
     print(f"[CHECK 7] Forensic Cauchy-Schwarz audit (arXiv:2004.14453 Fig. 4): PASS (8/8 violate by {min_v:.1f}x-{max_v:.1f}x; rescaled >= {min_m:.2f}x LB)")
 
-    # Unshifted Buzzicotti H1 P-SFS inertial-range check (kc in [3, 20])
+    # Unshifted Buzzicotti H1 P-SFS inertial-range check (kc in [3, 20]):
+    # Compare CENTRAL variance Var(bar_Pi/eps) = <(bar_Pi/eps)^2> - <bar_Pi/eps>^2 (with <bar_Pi/eps> ~= 1)
+    # against MATCHED FINITE-BOX [k_min=1, k_max=341] 2-loop Gaussian P-SFS variance!
+    h1_box = thy["h1_finite_box_psfs"]
     psfs_var = [(kc, v) for kc, v in buzz["fig6a.pdf"]["PSFS_barPi"] if 3.0 <= kc <= 20.0]
     assert len(psfs_var) == 6
-    ratios_h1 = [v / sp5["total"] for _, v in psfs_var]
-    assert all(1.1 < x < 2.3 for x in ratios_h1), f"Unexpected H1 P-SFS/G ratios: {ratios_h1}"
-    # Verify H1 F-SFS flatness satisfies Cauchy-Schwarz? (Note fig7a shifts F-SFS, so check unshifted P-SFS only!)
+    ratios_h1_cent = []
+    ratios_h1_unc = []
+    for kc, m2_unc in psfs_var:
+        kstr = str(int(round(kc)))
+        rp_fresh = te.two_loop_var("sharp_p", k41, float(kc), 1.0, 341.0, 80, 100)
+        assert rel_err(rp_fresh["total"], h1_box[kstr]["total"]) < 1e-10
+        vg_box = h1_box[kstr]["total"]
+        ratios_h1_cent.append((m2_unc - 1.0) / vg_box)
+        ratios_h1_unc.append(m2_unc / vg_box)
+    assert all(2.4 < x < 4.7 for x in ratios_h1_cent), f"Unexpected H1 centered P-SFS/G ratios: {ratios_h1_cent}"
+    # Verify unshifted H1 P-SFS flatness satisfies Cauchy-Schwarz K >= S^2 + 1
     ps_sk = dict(buzz["fig7a.pdf"]["PSFS_barPi"])
     ps_fl = dict(buzz["fig7b.pdf"]["PSFS_barPi"])
     for kc in sorted(ps_sk):
         if kc in ps_fl:
             assert ps_fl[kc] >= ps_sk[kc] ** 2 + 1.0, f"H1 P-SFS CS fail at kc={kc}"
-    print(f"[CHECK 8] Buzzicotti H1 (arXiv:1706.03219) P-SFS check: PASS (kc=3..20 Var/Var_G in [{min(ratios_h1):.2f}, {max(ratios_h1):.2f}], CS OK)")
+    print(f"[CHECK 8] Buzzicotti H1 (arXiv:1706.03219) P-SFS [1,341] centered check: PASS (kc=3..20 R_I_cent in [{min(ratios_h1_cent):.2f}, {max(ratios_h1_cent):.2f}], R_I_unc in [{min(ratios_h1_unc):.2f}, {max(ratios_h1_unc):.2f}], CS OK)")
 
     # --- 5. Fresh tiny deterministic N=32^3 Gaussian FFT check ---
     N = 32

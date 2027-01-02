@@ -1,41 +1,49 @@
 [CHECK 1] Theorem 2 Clark exact & Betchov: PASS (44/225, F=5712/605, cond_err=0.0e+00, lim_rel_err=4.42e-09)
-[CHECK 2] Theorem 3 pure K41 2-loop: PASS (G=0.330350, Sf=6.77954, Sp=2.73501, Sf/G=20.52, Sp/G=8.28)
-[CHECK 3] Spectral-slope scan monotonicity: PASS (Sf/G: 8.15 -> 58.35)
+[CHECK 2] Theorem 3 pure K41 2-loop: PASS (G=0.330350, Sf=7.84630, Sp=3.21964, Sf/G=23.75, Sp/G=9.75)
+[CHECK 3] Spectral-slope scan monotonicity: PASS (Sf/G: 8.16 -> 110.41)
 [CHECK 4] Finite-Re Pope vs arXiv:2004.14453: PASS (q=32,64 recomputed exact)
 [CHECK 5] Theorem 4 EDQNM 1-loop calibration: PASS (J=0.190364, lambda_1.6=0.4449)
-[CHECK 6] Archived 3D FFT + Laplace EDQNM (N=64 R=48, N=96 R=20): PASS (all vars/fluxes/skews finite, hierarchy intact, max_z_vs_cont=6.59)
+[CHECK 6] Archived 3D FFT + Laplace EDQNM (N=64 R=48, N=96 R=20): PASS (all vars/fluxes/skews finite, hierarchy intact, max_z_vs_cont=6.60)
 [CHECK 7] Forensic Cauchy-Schwarz audit (arXiv:2004.14453 Fig. 4): PASS (8/8 violate by 6.0x-34.0x; rescaled >= 2.15x LB)
-[CHECK 8] Buzzicotti H1 (arXiv:1706.03219) P-SFS check: PASS (kc=3..20 Var/Var_G in [1.28, 2.09], CS OK)
+[CHECK 8] Buzzicotti H1 (arXiv:1706.03219) P-SFS [1,341] centered check: PASS (kc=3..20 R_I_cent in [2.60, 4.44], R_I_unc in [3.22, 6.21], CS OK)
 [CHECK 9] Fresh N=32^3 Gaussian FFT smoke (12 samples, q=4): PASS (Var_G=0.2575, Var_Sf=3.2835, Sf/G=12.75)
 ALL 9 VERIFICATION CHECKS PASSED
-[TAMPER 1/6] REJECTED as expected: clark_rational_44_225_corrupted
+[TAMPER 1/7] REJECTED as expected: clark_rational_44_225_corrupted
 [CHECK 1] Theorem 2 Clark exact & Betchov: PASS (44/225, F=5712/605, cond_err=0.0e+00, lim_rel_err=4.42e-09)
-[TAMPER 2/6] REJECTED as expected: k41_2loop_sharp_f_shifted
+[TAMPER 2/7] REJECTED as expected: k41_2loop_sharp_f_shifted
 [CHECK 1] Theorem 2 Clark exact & Betchov: PASS (44/225, F=5712/605, cond_err=0.0e+00, lim_rel_err=4.42e-09)
-[CHECK 2] Theorem 3 pure K41 2-loop: PASS (G=0.330350, Sf=6.77954, Sp=2.73501, Sf/G=20.52, Sp/G=8.28)
-[CHECK 3] Spectral-slope scan monotonicity: PASS (Sf/G: 8.15 -> 58.35)
+[CHECK 2] Theorem 3 pure K41 2-loop: PASS (G=0.330350, Sf=7.84630, Sp=3.21964, Sf/G=23.75, Sp/G=9.75)
+[CHECK 3] Spectral-slope scan monotonicity: PASS (Sf/G: 8.16 -> 110.41)
 [CHECK 4] Finite-Re Pope vs arXiv:2004.14453: PASS (q=32,64 recomputed exact)
 [CHECK 5] Theorem 4 EDQNM 1-loop calibration: PASS (J=0.190364, lambda_1.6=0.4449)
-[TAMPER 3/6] REJECTED as expected: edqnm_laplace_flux_sign_flipped
+[TAMPER 3/7] REJECTED as expected: edqnm_laplace_flux_sign_flipped
 [CHECK 1] Theorem 2 Clark exact & Betchov: PASS (44/225, F=5712/605, cond_err=0.0e+00, lim_rel_err=4.42e-09)
-[CHECK 2] Theorem 3 pure K41 2-loop: PASS (G=0.330350, Sf=6.77954, Sp=2.73501, Sf/G=20.52, Sp/G=8.28)
-[CHECK 3] Spectral-slope scan monotonicity: PASS (Sf/G: 8.15 -> 58.35)
+[CHECK 2] Theorem 3 pure K41 2-loop: PASS (G=0.330350, Sf=7.84630, Sp=3.21964, Sf/G=23.75, Sp/G=9.75)
+[CHECK 3] Spectral-slope scan monotonicity: PASS (Sf/G: 8.16 -> 110.41)
 [CHECK 4] Finite-Re Pope vs arXiv:2004.14453: PASS (q=32,64 recomputed exact)
 [CHECK 5] Theorem 4 EDQNM 1-loop calibration: PASS (J=0.190364, lambda_1.6=0.4449)
-[TAMPER 4/6] REJECTED as expected: edqnm_skewness_hierarchy_inverted
+[TAMPER 4/7] REJECTED as expected: edqnm_skewness_hierarchy_inverted
 [CHECK 1] Theorem 2 Clark exact & Betchov: PASS (44/225, F=5712/605, cond_err=0.0e+00, lim_rel_err=4.42e-09)
-[CHECK 2] Theorem 3 pure K41 2-loop: PASS (G=0.330350, Sf=6.77954, Sp=2.73501, Sf/G=20.52, Sp/G=8.28)
-[CHECK 3] Spectral-slope scan monotonicity: PASS (Sf/G: 8.15 -> 58.35)
+[CHECK 2] Theorem 3 pure K41 2-loop: PASS (G=0.330350, Sf=7.84630, Sp=3.21964, Sf/G=23.75, Sp/G=9.75)
+[CHECK 3] Spectral-slope scan monotonicity: PASS (Sf/G: 8.16 -> 110.41)
 [CHECK 4] Finite-Re Pope vs arXiv:2004.14453: PASS (q=32,64 recomputed exact)
 [CHECK 5] Theorem 4 EDQNM 1-loop calibration: PASS (J=0.190364, lambda_1.6=0.4449)
-[CHECK 6] Archived 3D FFT + Laplace EDQNM (N=64 R=48, N=96 R=20): PASS (all vars/fluxes/skews finite, hierarchy intact, max_z_vs_cont=6.59)
-[TAMPER 5/6] REJECTED as expected: forensic_cs_violation_factor_forged
+[CHECK 6] Archived 3D FFT + Laplace EDQNM (N=64 R=48, N=96 R=20): PASS (all vars/fluxes/skews finite, hierarchy intact, max_z_vs_cont=6.60)
+[TAMPER 5/7] REJECTED as expected: forensic_cs_violation_factor_forged
 [CHECK 1] Theorem 2 Clark exact & Betchov: PASS (44/225, F=5712/605, cond_err=0.0e+00, lim_rel_err=4.42e-09)
-[CHECK 2] Theorem 3 pure K41 2-loop: PASS (G=0.330350, Sf=6.77954, Sp=2.73501, Sf/G=20.52, Sp/G=8.28)
-[CHECK 3] Spectral-slope scan monotonicity: PASS (Sf/G: 8.15 -> 58.35)
+[CHECK 2] Theorem 3 pure K41 2-loop: PASS (G=0.330350, Sf=7.84630, Sp=3.21964, Sf/G=23.75, Sp/G=9.75)
+[CHECK 3] Spectral-slope scan monotonicity: PASS (Sf/G: 8.16 -> 110.41)
 [CHECK 4] Finite-Re Pope vs arXiv:2004.14453: PASS (q=32,64 recomputed exact)
 [CHECK 5] Theorem 4 EDQNM 1-loop calibration: PASS (J=0.190364, lambda_1.6=0.4449)
-[CHECK 6] Archived 3D FFT + Laplace EDQNM (N=64 R=48, N=96 R=20): PASS (all vars/fluxes/skews finite, hierarchy intact, max_z_vs_cont=6.59)
+[CHECK 6] Archived 3D FFT + Laplace EDQNM (N=64 R=48, N=96 R=20): PASS (all vars/fluxes/skews finite, hierarchy intact, max_z_vs_cont=6.60)
 [CHECK 7] Forensic Cauchy-Schwarz audit (arXiv:2004.14453 Fig. 4): PASS (8/8 violate by 6.0x-34.0x; rescaled >= 2.15x LB)
-[TAMPER 6/6] REJECTED as expected: buzzicotti_h1_cs_violated
-TAMPER_TESTS_REJECTED=6/6
+[TAMPER 6/7] REJECTED as expected: buzzicotti_h1_cs_violated
+[CHECK 1] Theorem 2 Clark exact & Betchov: PASS (44/225, F=5712/605, cond_err=0.0e+00, lim_rel_err=4.42e-09)
+[CHECK 2] Theorem 3 pure K41 2-loop: PASS (G=0.330350, Sf=7.84630, Sp=3.21964, Sf/G=23.75, Sp/G=9.75)
+[CHECK 3] Spectral-slope scan monotonicity: PASS (Sf/G: 8.16 -> 110.41)
+[CHECK 4] Finite-Re Pope vs arXiv:2004.14453: PASS (q=32,64 recomputed exact)
+[CHECK 5] Theorem 4 EDQNM 1-loop calibration: PASS (J=0.190364, lambda_1.6=0.4449)
+[CHECK 6] Archived 3D FFT + Laplace EDQNM (N=64 R=48, N=96 R=20): PASS (all vars/fluxes/skews finite, hierarchy intact, max_z_vs_cont=6.60)
+[CHECK 7] Forensic Cauchy-Schwarz audit (arXiv:2004.14453 Fig. 4): PASS (8/8 violate by 6.0x-34.0x; rescaled >= 2.15x LB)
+[TAMPER 7/7] REJECTED as expected: h1_finite_box_psfs_corrupted
+TAMPER_TESTS_REJECTED=7/7

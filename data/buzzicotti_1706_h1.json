@@ -586,5 +586,6 @@
       ]
     ]
   },
-  "caption_shift_note": "In arXiv:1706.03219v3 (Buzzicotti et al. 2017, data-set H1: 1024^3, alpha=2 hyperviscosity, eps=1.9, ell=1.3), fig6a and fig7a vertically shift F-SFS (tilde_Pi) and P-SFS+L (bar_Pi + bar_Pi_L) for presentational clarity (matching at k_c=20); ONLY P-SFS (bar_Pi, open squares) is strictly unshifted in fig6a and fig7a. All three curves in fig7b (flatness) are unshifted."
+  "caption_shift_note": "In arXiv:1706.03219v3 (Buzzicotti et al. 2017, data-set H1: 1024^3, alpha=2 hyperviscosity, eps=1.9, ell=1.3), fig6a and fig7a vertically shift F-SFS (tilde_Pi) and P-SFS+L (bar_Pi + bar_Pi_L) for presentational clarity (matching at k_c=20); ONLY P-SFS (bar_Pi, open squares) is strictly unshifted in fig6a and fig7a. All three curves in fig7b (flatness) are unshifted.",
+  "observable_note": "fig6a.pdf plots the UNCENTERED normalized second moment <(bar_Pi^Delta/eps)^2>, NOT the central variance Var(bar_Pi^Delta/eps) = <(bar_Pi^Delta/eps)^2> - <bar_Pi^Delta/eps>^2. In the inertial range where the sharp Galerkin mean flux satisfies <bar_Pi^Delta>/eps ~= 1, the central variance is <(bar_Pi^Delta/eps)^2> - 1. Because <Pi_l>_G = 0 for a Gaussian field, Var_G = <Pi_l^2>_G. Data-set H1 has periodic box k_min=1, N=1024^3 (k_max=341), alpha=2 hyperviscosity, eps=1.9, ell=1.3."
 }
