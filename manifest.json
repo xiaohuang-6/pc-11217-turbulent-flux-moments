@@ -1,0 +1,18 @@
+{
+  "problem": "PC-11217",
+  "files": {
+    "README.md": "5bf110931fdc4ba02de8b9204364160cb64e335345c3f46cdb38d14d1aec19db",
+    "check_output.txt": "0e5abbf15f17af374f64ff55e833d14a801339e76c2e18fa880190145eedba13",
+    "data/buzzicotti_1706_h1.json": "8e3d56f98df5987a9296bd699eb07aa9159d99aaf7b0ecae33d26ed4bd577a3e",
+    "data/edqnm_fft_results.json": "6167b480c1816e3bbccfa9b531a5122e3e83ab73287f3beb224044acbfea05d4",
+    "data/theory_results.json": "96d1cc60ae736d7b8aa391521a6c1c50a1f5497a50528a990cc6de859c0a9d64",
+    "edqnm_fft.py": "274c94f8de48cb0761d802257f81f036167f210e49ee638788fe5f1e3670f27c",
+    "log.md": "4c0ee87f0410ef8ee861f4f0ec42ea22f2812b112eebf03a8ab7d7b4f80afed0",
+    "proof.md": "ff7838b5ae875790145f58d5504900a05a637c0713e04055d38a59f51e9f470e",
+    "tamper_test.py": "6722532e377a9448c67c887bd4c4115da163c8befb214c5456c42505c509e34d",
+    "theory_exact.py": "cc560d95d504966fe83ce3a931b4e30445d98174c0a67874df9cd77c13c3d00d",
+    "trace/events.jsonl": "0f112e99a1502b92cbc8d976fa9ea0d172327d011ccc17cf533f9896b51ef14f",
+    "verify.py": "cff66d01a0e00ee8e3f3cccfe771a81878b2e78a814499265687d28427d3ef7a",
+    "verify.sh": "b77540b9cad239bac0d492c4025f641ca82e59cd761d9754946ee036705be9ac"
+  }
+}
